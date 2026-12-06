@@ -53,7 +53,7 @@ def test_new_defaults_to_fullstack_and_keeps_basic():
 
 
 def test_starter_metadata_and_literal_teloce_bindings(starter):
-    assert (starter / "requirements.txt").read_text() == "flaxon[standard,admin]>=0.3.0\n"
+    assert (starter / "requirements.txt").read_text() == "flaxon[standard,admin,studio]>=0.3.0\n"
     assert not (starter / "pyproject.toml").exists()
     assert "{{ projectName }}" in (starter / "modules/welcome/ui/Welcome.html").read_text()
     assert "data/" in (starter / ".gitignore").read_text()

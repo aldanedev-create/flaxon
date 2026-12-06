@@ -59,6 +59,7 @@ dynamic = ["version"]
 
 [project.optional-dependencies]
 postgres = ["asyncpg>=0.29,<1"]
+studio = ["tortoise-orm-studio>=1.0,<2"]
 
 yaml = [
     "pyyaml>=6.0.0",

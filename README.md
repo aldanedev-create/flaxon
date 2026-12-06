@@ -46,6 +46,7 @@ The key features are:
 - **Modular**: each feature owns its routes, models, UI and commands.
 - **Batteries included**: Tortoise ORM with Python migrations, an Admin dashboard and CMS, and JWT authentication with Argon2 password hashing.
 - **Secure by default**: trusted-host checks, security headers and request IDs.
+- **Data Studio (optional)**: browse, search and edit your ORM data in the browser at `/studio`, behind your Admin login, with [tortoise-orm-studio](https://github.com/aldanedev-create/tortoise-orm-studio).
 - **Two ways to build pages**: **Teloce** for interactive components with TypeScript, **Jinax** for server-rendered templates, or both in one project.
 - **Built-in operations endpoints**: `/health`, `/health/live`, `/health/ready` and `/metrics`.
 - **Tested by design**: a `TestClient` that needs no running server, and every starter ships with its own tests.
@@ -284,6 +285,46 @@ Then sign in at <http://127.0.0.1:8000/admin/login> with the account you created
 <p align="center">
   <img src="https://raw.githubusercontent.com/aldanedev-create/flaxon/main/assets/readme/admin-dashboard.png" alt="The Flaxon Admin dashboard" width="820">
 </p>
+
+### Data Studio (optional)
+
+Want to look inside your database while you build? The full-stack starter can also serve **Data Studio**, a browser data viewer and editor for your Tortoise models: search, filter, open a row, run a query preview, and see an ER diagram of your models. It uses the same login as the Admin and is **read-only by default**.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/aldanedev-create/flaxon/main/assets/readme/studio-demo.gif" alt="Data Studio running inside a Flaxon full-stack project: signing in, searching rows, the detail drawer, the query playground, the ER diagram and dark mode" width="820">
+</p>
+
+In a new full-stack project it is already on while `FLAXON_DEBUG=true`, so after you sign in at `/admin/login`, open <http://127.0.0.1:8000/studio/>. Only superusers can open it.
+
+<details>
+<summary>Use Studio in my project</summary>
+
+Install the extra (new starters already list it in `requirements.txt`):
+
+```bash
+python -m pip install "flaxon[studio]"
+```
+
+Mount it after the Admin in `app.py`:
+
+```python
+from flaxon.db.admin import configure_admin
+from flaxon.integrations.studio import mount_studio
+
+dashboard = configure_admin(app)
+mount_studio(app, prefix="/studio", read_only=True, dashboard=dashboard)
+```
+
+Control it from `.env`:
+
+```bash
+FLAXON_STUDIO=true            # on by default only when FLAXON_DEBUG=true; set false to turn it off
+FLAXON_STUDIO_READ_ONLY=true  # set false to allow create, edit and delete
+```
+
+Studio runs inside your application's own database context, so it shows the same models and data as the rest of your app. Outside debug mode `mount_studio` refuses to start without Admin or an `auth=` hook, so it is never exposed by accident. See the [Data Studio guide](https://github.com/aldanedev-create/flaxon/blob/main/docs/studio.md) for permissions and security notes.
+
+</details>
 
 <details>
 <summary>What did <code>flaxon new</code> create?</summary>

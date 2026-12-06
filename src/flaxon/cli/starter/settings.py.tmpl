@@ -23,3 +23,9 @@ ADMIN_STORE_BACKEND = "sqlite"
 # Staff accounts and CMS metadata use Flaxon's existing durable AdminStore.
 # Keep this file on persistent storage alongside the application database.
 ADMIN_STORAGE_PATH = DATA_DIR / "admin.sqlite3"
+
+# Data Studio (browser data viewer/editor for the ORM; needs flaxon[studio]).
+# Reuses the Admin login and is limited to superusers. Read-only unless changed.
+STUDIO_ENABLED = env.bool("FLAXON_STUDIO", default=DEBUG)
+STUDIO_PREFIX = "/studio"
+STUDIO_READ_ONLY = env.bool("FLAXON_STUDIO_READ_ONLY", default=True)

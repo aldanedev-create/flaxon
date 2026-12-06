@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Data Studio integration
+
+- Added `flaxon.integrations.studio.mount_studio` and the `flaxon[studio]` extra: mounts tortoise-orm-studio behind the Admin session (superusers), read-only by default, bound to the app's own Tortoise context.
+- The `fullstack` starter now mounts Studio at `/studio` when `STUDIO_ENABLED` (defaults to debug).
+
 ### Phase 6 — Docs upgrade and AI docs
 
 - **Docs restructured by intent:** `docs/tutorial-ladder.md` teaches five rungs (goal, code, run, check, recap) and `docs/cookbook.md` covers approve action, CSV import, revenue chart and custom field. Every Python block in both, plus the seven `docs/ai/recipes/`, is executed by `tests/docs/test_ai_docs.py` (docs-as-contract).

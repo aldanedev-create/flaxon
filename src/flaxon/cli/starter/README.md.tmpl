@@ -75,3 +75,7 @@ On Render, use `pip install -r requirements.txt && python management.py build`
 as the build command. Apply committed migrations during deployment and start
 `python -m uvicorn app:app --host 0.0.0.0 --port $PORT`. Configure production
 secrets, allowed hosts, and persistent database/Admin/media storage separately.
+
+## Data Studio
+
+In debug mode, `/studio` opens a browser data viewer for your models. It reuses the Admin login (superusers only) and is read-only; set `FLAXON_STUDIO_READ_ONLY=false` to allow edits, or `FLAXON_STUDIO=false` to disable it.

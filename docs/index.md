@@ -58,6 +58,7 @@ Use the guides for explanations, the API pages for reference, and the examples f
 - [Architecture](architecture.md)
 - [Flaxon & Plugins - Quick Reference Cheat Sheet](cheatsheet.md)
 - [Flaxon CMS](cms.md)
+- [Data Studio (tortoise-orm-studio)](studio.md)
 - [Configuration](configuration.md)
 - [Contributing to Flaxon](contributing.md)
 - [Deployment](deployment.md)

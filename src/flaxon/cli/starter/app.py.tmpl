@@ -1,6 +1,7 @@
 """Compose modules here; settings and commands are shared with management.py."""
 from flaxon import Flaxon, Request
 from flaxon.db.admin import configure_admin
+from flaxon.integrations.studio import mount_studio
 from flaxon.jinax import Jinax
 from modules.welcome.module import welcome
 
@@ -27,7 +28,11 @@ def create_app():
 
     app.mount_static("/assets", str(settings.root / "public"))
     app.use_templates(Jinax(str(settings.root / "templates"), auto_reload=settings.DEBUG))
-    configure_admin(app)
+    dashboard = configure_admin(app)
+
+    # Data Studio: browse/edit ORM data. Reuses the Admin login (superusers only).
+    if settings.STUDIO_ENABLED:
+        mount_studio(app, prefix=settings.STUDIO_PREFIX, read_only=settings.STUDIO_READ_ONLY, dashboard=dashboard)
 
     @app.get("/")
     async def home(request: Request):
