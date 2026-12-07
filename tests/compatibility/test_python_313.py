@@ -66,7 +66,7 @@ def test_asyncio_task_group():
 
     async def test():
         async with asyncio.TaskGroup() as tg:
-            task = tg.create_task(asyncio.sleep(0.1))
+            tg.create_task(asyncio.sleep(0.1))
         return True
 
     result = asyncio.run(test())

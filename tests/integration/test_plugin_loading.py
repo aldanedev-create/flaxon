@@ -1,11 +1,11 @@
 import tempfile
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
 from flaxon import Flaxon
-from flaxon.plugins import Plugin, PluginManager, SimplePlugin
-from flaxon.testing import TestClient
+from flaxon.plugins import Plugin, PluginManager
 
 
 class TestPlugin(Plugin):
@@ -35,6 +35,7 @@ def test_plugin_load():
 
     manager = PluginManager(app)
     import asyncio
+
     asyncio.run(manager.load_plugin(plugin))
 
     assert plugin.load_called is True
@@ -49,6 +50,7 @@ def test_plugin_unload():
 
     manager = PluginManager(app)
     import asyncio
+
     asyncio.run(manager.load_plugin(plugin))
     asyncio.run(manager.unload_plugin("test-plugin"))
 
@@ -60,7 +62,7 @@ def test_plugin_requires():
     class DependentPlugin(Plugin):
         name = "dependent-plugin"
         version = "1.0.0"
-        requires = ["test-plugin"]
+        requires: ClassVar[list] = ["test-plugin"]
 
         def setup(self, app):
             pass
@@ -71,6 +73,7 @@ def test_plugin_requires():
     dependent = DependentPlugin()
 
     import asyncio
+
     with pytest.raises(Exception):
         asyncio.run(manager.load_plugin(dependent))
 
@@ -93,6 +96,7 @@ plugin = SimplePlugin("discovered-plugin", setup)
         manager = PluginManager(app)
 
         import asyncio
+
         asyncio.run(manager.load_plugins_from_path(str(path)))
 
         assert manager.is_loaded("discovered-plugin") is True
@@ -113,6 +117,7 @@ def test_plugin_hooks():
 
     plugin = TestPlugin()
     import asyncio
+
     asyncio.run(manager.load_plugin(plugin))
 
     assert hook_called is True

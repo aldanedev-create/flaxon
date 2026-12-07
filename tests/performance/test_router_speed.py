@@ -2,7 +2,7 @@ import time
 
 import pytest
 
-from flaxon import Flaxon, Router
+from flaxon import Router
 
 
 @pytest.fixture
@@ -10,6 +10,7 @@ def large_router():
     router = Router()
 
     for i in range(1000):
+
         @router.get(f"/users/{i}")
         async def user(request):
             return {"id": i}
@@ -33,6 +34,7 @@ def nested_router():
         group = Router(prefix=f"/api/v{i}")
 
         for j in range(100):
+
             @group.get(f"/items/{j}")
             async def item(request):
                 return {"id": j}
@@ -78,7 +80,8 @@ def test_router_compilation_speed():
 
     router = Router()
     for i in range(100):
-        @router.get(f"/users/<int:user_id>/posts/<int:post_id>/comments/<int:comment_id>")
+
+        @router.get("/users/<int:user_id>/posts/<int:post_id>/comments/<int:comment_id>")
         async def deep_route(request):
             return {"ok": True}
 

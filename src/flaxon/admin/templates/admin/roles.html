@@ -47,7 +47,7 @@
 </div>
 {% endblock %}
 {% block extra_scripts %}
-<script>
+<script nonce="{{ csp_nonce() }}">
 (() => {
   const panel = document.getElementById('role-create-panel');
   const toggle = value => { panel.hidden = !value; if (value) panel.querySelector('input[name="name"]').focus(); };

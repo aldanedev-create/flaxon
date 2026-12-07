@@ -28,8 +28,13 @@ class AdminConfig:
         enable_extensions: bool = True,
         disabled_extensions: tuple[str, ...] = (),
         extensions: list[Any] | None = None,
+        security_headers: bool = True,
+        content_security_policy: str | None = None,
     ) -> None:
         self.site_title = site_title
+        # Browser hardening for Admin pages; see flaxon.admin.security.
+        self.security_headers = security_headers
+        self.content_security_policy = content_security_policy
         self.site_header = site_header
         self.index_title = index_title
         self.enable_dark_mode = enable_dark_mode

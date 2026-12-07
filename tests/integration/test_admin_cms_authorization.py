@@ -15,7 +15,12 @@ def _read_only_cms():
     dashboard = AdminDashboard(
         app,
         users=[
-            {"username": "editor", "password": "Editor123!", "roles": ["readonly"], "permissions": ["admin:read"]},
+            {
+                "username": "editor",
+                "password": "Editor123!",
+                "roles": ["readonly"],
+                "permissions": ["admin:read"],
+            },
         ],
     )
     cms = CMS(app, auth=dashboard.auth)
@@ -34,13 +39,19 @@ def test_cms_read_only_user_cannot_mutate_content_or_resources():
     cms.content_types["article"].create({"title": "Visible article"})
 
     assert client.get("/admin/cms/api/article/items", headers=headers).status_code == 200
-    assert client.post(
-        "/admin/cms/api/article/items",
-        json_data={"title": "Blocked article"},
-        headers=headers,
-    ).status_code == 403
-    assert client.post(
-        "/admin/cms/api/taxonomies",
-        json_data={"name": "topics"},
-        headers=headers,
-    ).status_code == 403
+    assert (
+        client.post(
+            "/admin/cms/api/article/items",
+            json_data={"title": "Blocked article"},
+            headers=headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            "/admin/cms/api/taxonomies",
+            json_data={"name": "topics"},
+            headers=headers,
+        ).status_code
+        == 403
+    )

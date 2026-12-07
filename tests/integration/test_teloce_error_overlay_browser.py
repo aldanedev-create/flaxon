@@ -48,7 +48,7 @@ SERVER_CONTEXT = {
 
 @pytest.fixture
 def open_overlay_page():
-    from playwright.sync_api import sync_playwright  # noqa: PLC0415 - optional dependency
+    from playwright.sync_api import sync_playwright
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=["--no-sandbox"])

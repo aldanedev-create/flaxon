@@ -1,6 +1,3 @@
-import pytest
-
-from flaxon.jinax import Jinax
 from flaxon.jinax.sandbox import Sandbox
 
 
@@ -97,7 +94,6 @@ def test_sandbox_nested_expression():
 def test_sandbox_jinax_integration():
     sandbox = Sandbox()
 
-    template = "{{ name }} is {{ age }} years old"
     context = {"name": "Alice", "age": 30}
 
     result = sandbox.evaluate("name", context)

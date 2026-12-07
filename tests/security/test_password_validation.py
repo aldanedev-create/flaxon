@@ -1,5 +1,5 @@
-from flaxon.security import PasswordValidator
 from flaxon.admin.services import AdminAuth
+from flaxon.security import PasswordValidator
 
 
 def test_password_validator_accepts_non_ascii_symbols():

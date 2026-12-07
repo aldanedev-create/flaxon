@@ -6,6 +6,7 @@ WebSocket performance benchmarks.
 import asyncio
 import json
 import time
+from pathlib import Path
 from typing import Any
 
 from flaxon import Flaxon
@@ -47,7 +48,7 @@ def benchmark_websocket_connection() -> dict[str, Any]:
         start = time.perf_counter()
 
         clients = []
-        for i in range(100):
+        for _i in range(100):
             client = AsyncWebSocketClient(app)
             await client.connect("/ws/echo")
             clients.append(client)
@@ -104,7 +105,7 @@ def benchmark_websocket_broadcast() -> dict[str, Any]:
 
     async def run():
         clients = []
-        for i in range(10):
+        for _ in range(10):
             client = AsyncWebSocketClient(app)
             await client.connect("/ws/broadcast/room1")
             clients.append(client)
@@ -155,8 +156,7 @@ def benchmark_websocket_concurrent() -> dict[str, Any]:
         tasks = [connect_and_echo() for _ in range(50)]
         await asyncio.gather(*tasks)
 
-        elapsed = time.perf_counter() - start
-        return elapsed
+        return time.perf_counter() - start
 
     elapsed = asyncio.run(run())
 
@@ -170,13 +170,12 @@ def benchmark_websocket_concurrent() -> dict[str, Any]:
 
 def run_benchmarks() -> list[dict[str, Any]]:
     """Run all WebSocket benchmarks."""
-    results = [
+    return [
         benchmark_websocket_connection(),
         benchmark_websocket_messages(),
         benchmark_websocket_broadcast(),
         benchmark_websocket_concurrent(),
     ]
-    return results
 
 
 def main() -> None:
@@ -194,10 +193,9 @@ def main() -> None:
             if key not in ["name", "time_seconds"]:
                 print(f"  {key}: {value}")
 
-    import os
-    os.makedirs("benchmarks/results", exist_ok=True)
+    Path("benchmarks/results").mkdir(parents=True, exist_ok=True)
 
-    with open("benchmarks/results/websocket_benchmark.json", "w") as f:
+    with Path("benchmarks/results/websocket_benchmark.json").open("w") as f:
         json.dump(results, f, indent=2)
 
     print("\nResults saved to benchmarks/results/websocket_benchmark.json")

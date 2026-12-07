@@ -66,7 +66,15 @@ def test_casbin_adapter_delegates_to_application_policy():
 
 def test_named_default_groups_keep_legacy_aliases_available():
     roles, descriptions = default_group_definitions(strict=True)
-    assert {"administrator", "content_editor", "publisher", "media_manager", "warehouse_staff", "support_agent", "read_only"} <= roles.keys()
+    assert {
+        "administrator",
+        "content_editor",
+        "publisher",
+        "media_manager",
+        "warehouse_staff",
+        "support_agent",
+        "read_only",
+    } <= roles.keys()
     assert "administrator" in descriptions
     legacy, _ = default_group_definitions(strict=False)
     assert "admin:write" in legacy["editor"]
@@ -80,7 +88,11 @@ def test_async_authorization_provider_is_awaited_at_request_boundary():
 
     from flaxon.admin.services import AdminAuth
 
-    auth = AdminAuth([{"username": "admin", "password": "Admin123!"}], permission_provider=Provider(), strict_permissions=True)
+    auth = AdminAuth(
+        [{"username": "admin", "password": "Admin123!"}],
+        permission_provider=Provider(),
+        strict_permissions=True,
+    )
     user = auth.user("admin")
     assert asyncio.run(auth.has_permission_async(user, "admin.view_dashboard"))
     assert not auth.has_permission(user, "admin.view_dashboard")
@@ -105,10 +117,13 @@ def test_custom_admin_view_is_registered_without_overwriting_model_add_route():
     assert response.text == "reports"
     client = TestClient(app)
     assert client.post("/admin/reports", headers={"cookie": f"session_id={token}"}).status_code == 403
-    assert client.post(
-        "/admin/reports",
-        headers={"cookie": f"session_id={token}", "x-csrf-token": admin.csrf_token()},
-    ).status_code == 200
+    assert (
+        client.post(
+            "/admin/reports",
+            headers={"cookie": f"session_id={token}", "x-csrf-token": admin.csrf_token()},
+        ).status_code
+        == 200
+    )
 
 
 def test_strict_model_permissions_and_object_hooks_are_enforced():
@@ -157,13 +172,16 @@ def test_roles_ui_saves_readable_permission_matrix_and_descriptions():
     page = client.get("/admin/roles", headers=headers)
     assert page.status_code == 200
     assert "View Products" in page.text
-    body = urlencode({
-        "_csrf": admin.csrf_token(),
-        "action": "save",
-        "name": "content-editors",
-        "description": "Editors of product content",
-        "permissions": ["admin.view_dashboard", "product.change_product"],
-    }, doseq=True)
+    body = urlencode(
+        {
+            "_csrf": admin.csrf_token(),
+            "action": "save",
+            "name": "content-editors",
+            "description": "Editors of product content",
+            "permissions": ["admin.view_dashboard", "product.change_product"],
+        },
+        doseq=True,
+    )
     saved = client.post(
         "/admin/roles",
         content=body,

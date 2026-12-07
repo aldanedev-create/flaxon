@@ -1,7 +1,5 @@
 """SSR integration and development diagnostic trust boundaries."""
 
-import json
-
 import pytest
 
 from flaxon import Flaxon, Request
@@ -35,7 +33,7 @@ def application(tmp_path, *, debug=True, source=None, fallback="error"):
 
 
 def test_ssr_contains_public_html_metadata_and_hydration(tmp_path):
-    app, client = application(tmp_path)
+    _app, client = application(tmp_path)
     response = client.get("/")
     assert response.status_code == 200, response.text
     assert "<h1>&lt;Hello&gt;</h1>" in response.text
@@ -81,7 +79,7 @@ def test_browser_report_is_bounded_escaped_and_visible(tmp_path):
 
 
 def test_production_has_no_debug_client_endpoint_or_asset(tmp_path):
-    app, client = application(tmp_path, debug=False)
+    _app, client = application(tmp_path, debug=False)
     response = client.get("/")
     assert response.status_code == 200, response.text
     assert "flaxon-debug" not in response.text

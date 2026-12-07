@@ -146,7 +146,7 @@ def test_default_integration_does_not_start_checker_but_manual_command_works(tmp
     (tmp_path / "ui").mkdir()
     (tmp_path / "ui/app.html").write_text(
         '<script lang="ts">const count: number = "wrong"; export default {};</script>'
-        '<template><p>Hello</p></template>'
+        "<template><p>Hello</p></template>"
     )
     ui = Flaxon("manual-checking", debug=True).use_teloce(project_root=tmp_path)
     checker = ui.development_typecheck

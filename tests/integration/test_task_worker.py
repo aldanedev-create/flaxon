@@ -3,8 +3,6 @@ import asyncio
 import pytest
 
 from flaxon.tasks import RetryPolicy, Task, TaskQueue, TaskRegistry, Worker
-from flaxon.tasks.backends.memory import MemoryBackend
-from flaxon.tasks.result import TaskResult
 
 
 @pytest.fixture

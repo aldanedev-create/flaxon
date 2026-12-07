@@ -25,9 +25,9 @@ from flaxon.admin.lenses import Lens
 @pytest.mark.timeout(240)
 def test_phase4_ui_in_real_browser(tmp_path):
     pytest.importorskip("playwright.async_api")
-    import uvicorn  # noqa: PLC0415 - optional test dependency
-    from playwright.async_api import async_playwright  # noqa: PLC0415 - optional test dependency
-    from tortoise import Model, Tortoise, fields  # noqa: PLC0415 - optional test dependency
+    import uvicorn
+    from playwright.async_api import async_playwright
+    from tortoise import Model, Tortoise, fields
 
     module = ModuleType("browser_phase4_models")
     sys.modules["browser_phase4_models"] = module

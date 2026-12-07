@@ -2,20 +2,28 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from types import SimpleNamespace
 
 import pytest
 
 pytest.importorskip("tortoise_orm_studio")
 
-from tortoise_orm_studio import StudioRequest  # noqa: E402
+from tortoise_orm_studio import StudioRequest
 
-from flaxon.integrations.studio import _AppPrefixes, admin_session_auth, mount_studio  # noqa: E402
+from flaxon.integrations.studio import _AppPrefixes, admin_session_auth, mount_studio
 
 
 def _req(scope: dict | None = None) -> StudioRequest:
-    return StudioRequest(method="GET", path="/api/schema", query={}, headers={}, body=b"", client="127.0.0.1",
-                         raw={"type": "http", "method": "GET", "path": "/", "headers": [], **(scope or {})})
+    return StudioRequest(
+        method="GET",
+        path="/api/schema",
+        query={},
+        headers={},
+        body=b"",
+        client="127.0.0.1",
+        raw={"type": "http", "method": "GET", "path": "/", "headers": [], **(scope or {})},
+    )
 
 
 class _Auth:
@@ -63,7 +71,10 @@ async def test_staff_without_superuser_permission_is_rejected():
 async def test_non_http_scope_is_rejected():
     req = _req()
     req.raw = None
-    assert await admin_session_auth(SimpleNamespace(), dashboard=_dashboard(SimpleNamespace(username="a")))(req) is False
+    assert (
+        await admin_session_auth(SimpleNamespace(), dashboard=_dashboard(SimpleNamespace(username="a")))(req)
+        is False
+    )
 
 
 def test_internal_apps_are_hidden_by_app_label():
@@ -83,18 +94,21 @@ def test_mount_registers_asgi_app_and_binds_context():
     mounted, bound = [], []
 
     class _Db:
+        @contextmanager
         def bind(self):
-            class _Ctx:
-                def __enter__(self_inner):
-                    bound.append("enter")
+            bound.append("enter")
+            try:
+                yield
+            finally:
+                bound.append("exit")
 
-                def __exit__(self_inner, *exc):
-                    bound.append("exit")
-
-            return _Ctx()
-
-    app = SimpleNamespace(debug=False, admin=None, db=_Db(), settings=SimpleNamespace(SECRET_KEY="k"),
-                          mount_asgi=lambda prefix, asgi: mounted.append((prefix, asgi)))
+    app = SimpleNamespace(
+        debug=False,
+        admin=None,
+        db=_Db(),
+        settings=SimpleNamespace(SECRET_KEY="k"),
+        mount_asgi=lambda prefix, asgi: mounted.append((prefix, asgi)),
+    )
     mount_studio(app, prefix="/studio", dashboard=_dashboard(None))
     assert mounted[0][0] == "/studio"
     assert app.studio.config.read_only is True
@@ -108,8 +122,15 @@ def test_mount_registers_asgi_app_and_binds_context():
         async def send(message):
             sent.append(message)
 
-        scope = {"type": "http", "method": "GET", "path": "/api/schema", "query_string": b"", "headers": [],
-                 "client": ("127.0.0.1", 1), "root_path": ""}
+        scope = {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/schema",
+            "query_string": b"",
+            "headers": [],
+            "client": ("127.0.0.1", 1),
+            "root_path": "",
+        }
         await mounted[0][1](scope, receive, send)
         return sent
 

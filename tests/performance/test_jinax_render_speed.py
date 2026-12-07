@@ -1,5 +1,5 @@
-import time
 import tempfile
+import time
 from pathlib import Path
 
 import pytest
@@ -63,14 +63,14 @@ def app_with_jinax(template_dir):
 
     @app.get("/complex")
     async def complex(request):
-        return await request.render("complex.html", {
-            "title": "Complex Template",
-            "items": [{"name": f"Item {i}", "value": i} for i in range(100)],
-            "users": [
-                {"name": f"User {i}", "email": f"user{i}@example.com"}
-                for i in range(50)
-            ],
-        })
+        return await request.render(
+            "complex.html",
+            {
+                "title": "Complex Template",
+                "items": [{"name": f"Item {i}", "value": i} for i in range(100)],
+                "users": [{"name": f"User {i}", "email": f"user{i}@example.com"} for i in range(50)],
+            },
+        )
 
     return app
 
@@ -171,14 +171,14 @@ def test_template_inheritance_speed(template_dir):
 
     @app.get("/")
     async def home(request):
-        return await request.render("complex.html", {
-            "title": "Test",
-            "items": [{"name": f"Item {i}", "value": i} for i in range(50)],
-            "users": [
-                {"name": f"User {i}", "email": f"user{i}@example.com"}
-                for i in range(25)
-            ],
-        })
+        return await request.render(
+            "complex.html",
+            {
+                "title": "Test",
+                "items": [{"name": f"Item {i}", "value": i} for i in range(50)],
+                "users": [{"name": f"User {i}", "email": f"user{i}@example.com"} for i in range(25)],
+            },
+        )
 
     client = TestClient(app)
 

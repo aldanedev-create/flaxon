@@ -702,3 +702,6 @@ body.admin-shell, body.cms-shell {
 .fx-palette-results li:hover { background: var(--admin-surface-muted); }
 .fx-palette-kind { color: var(--admin-muted); font-size: .68rem; text-transform: uppercase; }
 .fx-palette-hint { margin-top: .5rem; color: var(--admin-muted); font-size: .68rem; }
+
+/* Header search: leave room for the magnifier icon (the pl-10 utility is not in the compiled subset). */
+form.relative > input[type="search"] { padding-left: 2.5rem; }

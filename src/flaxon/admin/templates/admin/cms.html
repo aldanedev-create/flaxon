@@ -14,7 +14,8 @@
   <link rel="stylesheet" href="/static/admin/css/admin.css?v=20260916-2">
   <link rel="stylesheet" href="/static/admin/css/cms.css?v=20260916-1">
 
-  <style>
+  <style nonce="{{ csp_nonce() }}">
+    [data-accent-icon] { color: #818cf8; }
     body { font-family: 'Inter', sans-serif; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
@@ -80,7 +81,7 @@
               >
                 <div class="flex items-center justify-between mb-3">
                   <div class="w-10 h-10 rounded-lg bg-indigo-500/10 flex items-center justify-center">
-                    <i aria-hidden="true" class="fa-solid" :class="ct.icon || 'fa-file-lines'" style="color:#818cf8"></i>
+                    <i aria-hidden="true" class="fa-solid" :class="ct.icon || 'fa-file-lines'" data-accent-icon></i>
                   </div>
                   <i aria-hidden="true" class="fa-solid fa-arrow-right text-slate-600 group-hover:text-indigo-400 transition"></i>
                 </div>
@@ -337,7 +338,7 @@
     </div>
   </div>
       <div x-show="mediaPickerField" x-cloak class="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4"><section class="w-full max-w-3xl max-h-[80vh] overflow-y-auto rounded-xl border border-slate-700 bg-slate-800 p-5 shadow-2xl"><div class="flex items-center justify-between mb-4"><h2 class="font-semibold">Select media</h2><div class="flex items-center gap-3"><button type="button" @click="openMediaPicker(mediaPickerField)" class="text-sm text-slate-300 hover:text-white"><i aria-hidden="true" class="fa-solid fa-rotate mr-1"></i>Refresh</button><button type="button" @click="mediaPickerField = null" aria-label="Close media picker"><i aria-hidden="true" class="fa-solid fa-xmark"></i></button></div></div><div class="grid grid-cols-2 sm:grid-cols-3 gap-3"><template x-for="item in mediaItems" :key="item.relative_name"><button type="button" @click="selectMedia(item)" class="text-left rounded-lg border border-slate-700 p-2 hover:border-indigo-400"><img :src="item.metadata?.thumbnail_url || item.url" :alt="item.name" class="h-24 w-full object-contain bg-slate-900 rounded"><span class="block mt-2 text-xs truncate" x-text="item.name"></span></button></template></div><div x-show="!mediaItems.length" class="py-8 text-center"><p class="text-sm text-slate-500">No media available yet.</p><a href="/admin/media" class="inline-block mt-3 text-sm text-indigo-400 hover:text-indigo-300">Open the Admin media library</a></div></section></div>
- <script>window.FLAXON_CMS_API_BASE = "__CMS_API_BASE__"; window.FLAXON_CMS_CSRF_TOKEN = "__CMS_CSRF_TOKEN__";</script>
+ <script nonce="{{ csp_nonce() }}">window.FLAXON_CMS_API_BASE = "__CMS_API_BASE__"; window.FLAXON_CMS_CSRF_TOKEN = "__CMS_CSRF_TOKEN__";</script>
   <!-- cms.js-->
  <script src="/static/admin/js/cms.js"></script>
 

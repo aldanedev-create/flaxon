@@ -21,10 +21,15 @@ def _admin(tmp_path):
 
 
 def test_control_plane_registers_services_and_persists_registry(tmp_path):
-    app, admin, client, headers = _admin(tmp_path)
+    _app, admin, client, headers = _admin(tmp_path)
     created = client.post(
         "/admin/api/control-plane/services",
-        json_data={"name": "catalog", "display_name": "Catalog", "base_url": "https://catalog.internal", "environment": "production"},
+        json_data={
+            "name": "catalog",
+            "display_name": "Catalog",
+            "base_url": "https://catalog.internal",
+            "environment": "production",
+        },
         headers=headers,
     )
     assert created.status_code == 201
@@ -36,8 +41,13 @@ def test_control_plane_registers_services_and_persists_registry(tmp_path):
         headers=headers,
     )
     assert instance.status_code == 201
-    assert client.get("/admin/api/control-plane/services", headers=headers).json()["services"][0]["name"] == "catalog"
-    updated = client.patch("/admin/api/control-plane/services/catalog", json_data={"status": "healthy"}, headers=headers)
+    assert (
+        client.get("/admin/api/control-plane/services", headers=headers).json()["services"][0]["name"]
+        == "catalog"
+    )
+    updated = client.patch(
+        "/admin/api/control-plane/services/catalog", json_data={"status": "healthy"}, headers=headers
+    )
     assert updated.status_code == 200 and updated.json()["status"] == "healthy"
     assert client.get("/admin/services", headers=headers).status_code == 200
     assert "Catalog" in client.get("/admin/services", headers=headers).text
@@ -51,8 +61,12 @@ def test_control_plane_registers_services_and_persists_registry(tmp_path):
 
 
 def test_control_plane_mutations_require_csrf_and_service_tokens_are_scoped(tmp_path):
-    _app, admin, client, headers = _admin(tmp_path)
-    no_csrf = client.post("/admin/api/control-plane/events", json_data={"topic": "OrderCreated"}, headers={"cookie": headers["cookie"]})
+    _app, _dashboard, client, headers = _admin(tmp_path)
+    no_csrf = client.post(
+        "/admin/api/control-plane/events",
+        json_data={"topic": "OrderCreated"},
+        headers={"cookie": headers["cookie"]},
+    )
     assert no_csrf.status_code == 403
 
     key = client.post(
@@ -64,7 +78,12 @@ def test_control_plane_mutations_require_csrf_and_service_tokens_are_scoped(tmp_
     assert key.json()["token"].startswith("fxs_")
     listing = client.get("/admin/api/control-plane/service-accounts", headers=headers).json()["items"]
     assert "token" not in listing[0]
-    assert client.delete(f"/admin/api/control-plane/service-accounts/{listing[0]['token_id']}", headers=headers).json()["deleted"] is True
+    assert (
+        client.delete(
+            f"/admin/api/control-plane/service-accounts/{listing[0]['token_id']}", headers=headers
+        ).json()["deleted"]
+        is True
+    )
 
 
 def test_remote_model_adapter_uses_service_contract():
@@ -89,7 +108,7 @@ def test_remote_model_adapter_uses_service_contract():
 
 
 def test_flaxon_module_can_extend_admin_routes(tmp_path):
-    app, admin, client, headers = _admin(tmp_path)
+    _app, admin, client, headers = _admin(tmp_path)
     reports = FlaxonModule("reports")
 
     @reports.get("/summary")
@@ -103,12 +122,18 @@ def test_flaxon_module_can_extend_admin_routes(tmp_path):
 
 
 def test_control_plane_operational_collections_are_real_persistent_records(tmp_path):
-    _app_instance, admin_instance, client, headers = _admin(tmp_path)
-    created = client.post("/admin/api/control-plane/flags", json_data={"name": "new-checkout", "enabled": False}, headers=headers)
+    _app_instance, _admin_instance, client, headers = _admin(tmp_path)
+    created = client.post(
+        "/admin/api/control-plane/flags",
+        json_data={"name": "new-checkout", "enabled": False},
+        headers=headers,
+    )
     assert created.status_code == 201
     flag_id = created.json()["id"]
     assert client.get("/admin/flags", headers=headers).status_code == 200
-    updated = client.patch(f"/admin/api/control-plane/flags/{flag_id}", json_data={"enabled": True}, headers=headers)
+    updated = client.patch(
+        f"/admin/api/control-plane/flags/{flag_id}", json_data={"enabled": True}, headers=headers
+    )
     assert updated.status_code == 200 and updated.json()["enabled"] is True
     assert client.delete(f"/admin/api/control-plane/flags/{flag_id}", headers=headers).status_code == 200
     assert client.get("/admin/api/control-plane/flags", headers=headers).json()["items"] == []

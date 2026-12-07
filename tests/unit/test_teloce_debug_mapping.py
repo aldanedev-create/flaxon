@@ -70,9 +70,7 @@ def test_stack_position_decodes_the_url(tmp_path):
     app = build_app(tmp_path)
     debugger = app.teloce.debugger
     url = f"http://testserver{encoded_url(app)}"
-    report = debugger._stack_position(
-        {"stack": f"    at setup ({url}:3:7)\n    at mount ({url}:9:1)"}
-    )
+    report = debugger._stack_position({"stack": f"    at setup ({url}:3:7)\n    at mount ({url}:9:1)"})
     assert report.get("filename") == url
     assert report.get("line") == "3"
 

@@ -125,7 +125,7 @@
 </div>
 {% endblock %}
 {% block extra_scripts %}
-<script>
+<script nonce="{{ csp_nonce() }}">
 document.querySelectorAll('[data-timestamp]').forEach(node => { const value = Number(node.dataset.timestamp); if (Number.isFinite(value) && value > 0) node.textContent = new Date(value * 1000).toLocaleString(); });
 document.getElementById('verify-audit').addEventListener('click', async () => { const status = document.getElementById('audit-status'); status.textContent = 'Verifying the audit chain...'; try { const response = await fetch('{{ dashboard.url_prefix }}/audit/verify', {credentials:'same-origin'}); const data = await response.json(); if (!response.ok) throw new Error(data.message || data.error?.message || 'Verification failed'); status.textContent = data.valid ? 'Audit chain verified.' : 'Audit chain verification reported an invalid result.'; status.classList.toggle('is-error', !data.valid); } catch (error) { status.textContent = error.message; status.classList.add('is-error'); } });
 </script>

@@ -1,8 +1,7 @@
 import pytest
 
 from flaxon import Flaxon
-from flaxon.http import Request, Response
-from flaxon.testing import TestClient
+from flaxon.http import Request, StreamingResponse
 
 
 @pytest.fixture
@@ -41,6 +40,7 @@ def app() -> Flaxon:
             yield b"chunk1"
             yield b"chunk2"
             yield b"chunk3"
+
         return StreamingResponse(generate())
 
     return app

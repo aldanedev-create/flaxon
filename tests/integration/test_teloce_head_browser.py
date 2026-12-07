@@ -1,16 +1,20 @@
 """Opt-in real-browser check for the TypeScript/CDN teaching application."""
+
 import importlib.util
 import os
-from pathlib import Path
 import shutil
 import socket
 import threading
 import time
+from pathlib import Path
 
 import pytest
 
 
-@pytest.mark.skipif(os.getenv("FLAXON_BROWSER_TESTS") != "1", reason="Set FLAXON_BROWSER_TESTS=1 and install Playwright Chromium")
+@pytest.mark.skipif(
+    os.getenv("FLAXON_BROWSER_TESTS") != "1",
+    reason="Set FLAXON_BROWSER_TESTS=1 and install Playwright Chromium",
+)
 def test_typescript_converter_and_cdn_collapse(tmp_path):
     import uvicorn
     from playwright.sync_api import sync_playwright
@@ -31,16 +35,20 @@ def test_typescript_converter_and_cdn_collapse(tmp_path):
         while not server.started:
             if not thread.is_alive() or time.monotonic() > deadline:
                 raise RuntimeError("Example server did not start")
-            time.sleep(.05)
+            time.sleep(0.05)
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             page = browser.new_page()
             # Verify head injection and the real pinned library without CDN availability.
             bootstrap = Path(__file__).resolve().parents[1] / "fixtures/bootstrap/bootstrap.bundle.min.js"
-            page.route("https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js",
-                       lambda route: route.fulfill(path=str(bootstrap), content_type="application/javascript"))
-            page.route("https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css",
-                       lambda route: route.fulfill(body="", content_type="text/css"))
+            page.route(
+                "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js",
+                lambda route: route.fulfill(path=str(bootstrap), content_type="application/javascript"),
+            )
+            page.route(
+                "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css",
+                lambda route: route.fulfill(body="", content_type="text/css"),
+            )
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(f"http://127.0.0.1:{port}/")
@@ -52,8 +60,8 @@ def test_typescript_converter_and_cdn_collapse(tmp_path):
             page.get_by_role("button", name="How it works", exact=True).click()
             page.locator("#details.show").wait_for()
             assert page.title() == "Pocket Converter"
-            assert page.locator('html').get_attribute('lang') == 'en'
-            assert page.locator('link[rel="icon"]').get_attribute('href') == '/static/favicon.svg'
+            assert page.locator("html").get_attribute("lang") == "en"
+            assert page.locator('link[rel="icon"]').get_attribute("href") == "/static/favicon.svg"
             assert not errors, errors
             browser.close()
     finally:
@@ -61,7 +69,10 @@ def test_typescript_converter_and_cdn_collapse(tmp_path):
         thread.join(timeout=10)
 
 
-@pytest.mark.skipif(os.getenv("FLAXON_BROWSER_TESTS") != "1", reason="Set FLAXON_BROWSER_TESTS=1 and install Playwright Chromium")
+@pytest.mark.skipif(
+    os.getenv("FLAXON_BROWSER_TESTS") != "1",
+    reason="Set FLAXON_BROWSER_TESTS=1 and install Playwright Chromium",
+)
 def test_typed_html_taskboard_creates_a_task(tmp_path):
     import uvicorn
     from playwright.sync_api import sync_playwright
@@ -82,7 +93,7 @@ def test_typed_html_taskboard_creates_a_task(tmp_path):
         while not server.started:
             if not thread.is_alive() or time.monotonic() > deadline:
                 raise RuntimeError("Example server did not start")
-            time.sleep(.05)
+            time.sleep(0.05)
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             page = browser.new_page()

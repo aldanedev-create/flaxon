@@ -110,7 +110,7 @@
 </div>
 </div>
 {% endblock %}
-{% block extra_scripts %}<script>
+{% block extra_scripts %}<script nonce="{{ csp_nonce() }}">
 document.querySelectorAll('[data-json-field]').forEach(field => field.addEventListener('blur', () => { if (!field.value.trim()) { field.setCustomValidity(''); return; } try { JSON.parse(field.value); field.setCustomValidity(''); } catch (_) { field.setCustomValidity('Enter valid JSON before saving.'); } }));
 </script>{% include "admin/depends_on_script.html" %}{% include "admin/relationship_script.html" %}
 {% endblock %}

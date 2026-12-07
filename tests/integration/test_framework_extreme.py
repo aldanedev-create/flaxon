@@ -37,10 +37,7 @@ def test_large_json_response_preserves_shape_and_content():
     @app.get("/large")
     async def large_response():
         return {
-            "items": [
-                {"id": index, "payload": "x" * 128, "active": index % 2 == 0}
-                for index in range(5000)
-            ]
+            "items": [{"id": index, "payload": "x" * 128, "active": index % 2 == 0} for index in range(5000)]
         }
 
     response = TestClient(app).get("/large")
@@ -61,13 +58,8 @@ def test_concurrent_requests_complete_without_cross_request_state_leaks():
 
     async def exercise():
         client = AsyncTestClient(app)
-        responses = await asyncio.gather(
-            *(client.get(f"/echo/value-{index}") for index in range(250))
-        )
-        return responses
+        return await asyncio.gather(*(client.get(f"/echo/value-{index}") for index in range(250)))
 
     responses = asyncio.run(exercise())
     assert all(response.status_code == 200 for response in responses)
-    assert [response.json()["value"] for response in responses] == [
-        f"value-{index}" for index in range(250)
-    ]
+    assert [response.json()["value"] for response in responses] == [f"value-{index}" for index in range(250)]

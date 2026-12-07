@@ -57,7 +57,7 @@
 </div>
 {% endblock %}
 {% block extra_scripts %}
-<script>
+<script nonce="{{ csp_nonce() }}">
 (() => {
   const prefix = '{{ dashboard.url_prefix }}';
   const search = document.getElementById('task-search');

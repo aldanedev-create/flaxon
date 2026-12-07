@@ -86,6 +86,7 @@ def test_middleware_stack_with_10_middleware():
     app = Flaxon("test-stack")
 
     for i in range(10):
+
         class CustomMiddleware:
             def __init__(self, app):
                 self.app = app

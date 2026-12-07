@@ -5,7 +5,7 @@ Build script for Flaxon.
 This script builds distribution packages for the Flaxon framework.
 """
 
-import os
+import argparse
 import shutil
 import subprocess
 import sys
@@ -29,7 +29,7 @@ def clean() -> None:
     ]
 
     for pattern in dirs_to_clean:
-        for path in Path(".").glob(pattern):
+        for path in Path().glob(pattern):
             if path.is_dir():
                 shutil.rmtree(path, ignore_errors=True)
                 print(f"  Removed: {path}")
@@ -47,6 +47,7 @@ def build_wheel() -> None:
         [sys.executable, "-m", "build", "--wheel"],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     if result.returncode != 0:
@@ -64,6 +65,7 @@ def build_sdist() -> None:
         [sys.executable, "-m", "build", "--sdist"],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     if result.returncode != 0:
@@ -81,6 +83,7 @@ def build_all() -> None:
         [sys.executable, "-m", "build"],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     if result.returncode != 0:
@@ -93,8 +96,15 @@ def build_all() -> None:
 
 def distribution_files() -> list[str]:
     """Only upload/check actual distributions, never a literal shell wildcard."""
-    files = sorted(str(path) for path in Path("dist").iterdir()
-                   if path.is_file() and (path.name.endswith(".whl") or path.name.endswith(".tar.gz"))) if Path("dist").is_dir() else []
+    files = (
+        sorted(
+            str(path)
+            for path in Path("dist").iterdir()
+            if path.is_file() and (path.name.endswith(".whl") or path.name.endswith(".tar.gz"))
+        )
+        if Path("dist").is_dir()
+        else []
+    )
     if not files:
         raise FileNotFoundError("Build wheel and source distributions first")
     return files
@@ -103,10 +113,11 @@ def distribution_files() -> list[str]:
 def check_dist() -> None:
     """Check distributions with twine."""
     print("Checking distributions...")
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - fixed argument list, no shell
         [sys.executable, "-m", "twine", "check", *distribution_files()],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     if result.returncode != 0:
@@ -119,8 +130,6 @@ def check_dist() -> None:
 
 def main() -> None:
     """Main entry point."""
-    import argparse
-
     parser = argparse.ArgumentParser(description="Build Flaxon distributions")
     parser.add_argument(
         "--clean",

@@ -23,9 +23,9 @@ from flaxon.admin import Action, ActionResult, AdminDashboard
 @pytest.mark.timeout(180)
 def test_approve_orders_action_runs_in_real_browser(tmp_path):
     pytest.importorskip("playwright.async_api")
-    import uvicorn  # noqa: PLC0415 - optional test dependency
-    from playwright.async_api import async_playwright  # noqa: PLC0415 - optional test dependency
-    from tortoise import Model, Tortoise, fields  # noqa: PLC0415 - optional test dependency
+    import uvicorn
+    from playwright.async_api import async_playwright
+    from tortoise import Model, Tortoise, fields
 
     module = ModuleType("browser_action_models")
     sys.modules["browser_action_models"] = module

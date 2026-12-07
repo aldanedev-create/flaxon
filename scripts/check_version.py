@@ -60,14 +60,12 @@ def check_consistency() -> dict[str, Any]:
     pyproject_version = get_version_from_pyproject()
     changelog_version = get_version_from_changelog()
 
-    results = {
+    return {
         "init_py": init_version,
         "pyproject_toml": pyproject_version,
         "changelog": changelog_version,
         "consistent": init_version == pyproject_version == changelog_version,
     }
-
-    return results
 
 
 def main() -> None:

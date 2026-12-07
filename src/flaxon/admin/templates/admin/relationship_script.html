@@ -1,4 +1,4 @@
-<script>
+<script nonce="{{ csp_nonce() }}">
 for (const picker of document.querySelectorAll('[data-related-picker]')) {
   const search = picker.querySelector('[data-related-search]');
   const results = picker.querySelector('[data-related-results]');

@@ -5,7 +5,7 @@ Benchmark runner for Flaxon.
 This script runs all benchmarks and generates a report.
 """
 
-import json
+import argparse
 import subprocess
 import sys
 from datetime import datetime
@@ -16,11 +16,12 @@ def run_benchmark(script: str) -> dict:
     """Run a benchmark script and return results."""
     print(f"Running {script}...")
 
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - fixed argument list, no shell
         [sys.executable, script],
         capture_output=True,
         text=True,
         cwd="benchmarks",
+        check=False,
     )
 
     if result.returncode != 0:
@@ -85,8 +86,6 @@ def save_report(report: str) -> None:
 
 def main() -> None:
     """Main entry point."""
-    import argparse
-
     parser = argparse.ArgumentParser(description="Run Flaxon benchmarks")
     parser.add_argument(
         "--script",

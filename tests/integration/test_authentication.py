@@ -3,7 +3,7 @@ import pytest
 from flaxon import Flaxon
 from flaxon.admin.services import AdminAuth
 from flaxon.exceptions import Forbidden
-from flaxon.security import JWTBackend, SessionBackend, User, authenticate, login_required
+from flaxon.security import JWTBackend, SessionBackend, User, login_required
 from flaxon.testing import TestClient
 
 
@@ -50,7 +50,7 @@ def test_jwt_authentication():
 def test_jwt_invalid_token():
     app = Flaxon("test-auth")
 
-    backend = JWTBackend(secret_key="test-secret")
+    JWTBackend(secret_key="test-secret")
 
     @app.get("/protected")
     @login_required
@@ -138,6 +138,7 @@ def test_session_expired():
     session_id = response.json()["session_id"]
 
     import time
+
     time.sleep(2)
 
     response = client.get("/protected", headers={"Authorization": f"Bearer {session_id}"})
@@ -163,7 +164,9 @@ def test_admin_email_verification_tokens_are_single_use():
 
 
 def test_admin_role_permissions_are_enforced():
-    auth = AdminAuth([{"username": "editor", "password": "Secret123!", "roles": ["editor"], "permissions": []}])
+    auth = AdminAuth([
+        {"username": "editor", "password": "Secret123!", "roles": ["editor"], "permissions": []}
+    ])
     auth.role_permissions = {"editor": ["product:read"]}
     auth.authorize(auth.user("editor"), "product:read")
     with pytest.raises(Forbidden):

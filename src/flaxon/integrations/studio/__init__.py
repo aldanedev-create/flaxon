@@ -13,22 +13,26 @@ Install the optional dependency with ``pip install "flaxon[studio]"``.
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from collections.abc import Callable, Iterable
+from typing import Any
 
-__all__ = ["mount_studio", "admin_session_auth"]
+from flaxon._imports import import_attribute
+from flaxon.http.request import Request
+
+__all__ = ["admin_session_auth", "mount_studio"]
 
 DEFAULT_PERMISSION = "admin.superuser"
 INTERNAL_APPS = ("flaxon_admin",)
 
 
-class _AppPrefixes(set):
+class _AppPrefixes(set[str]):
     """A deny-list matching ``"<app>.<Model>"`` keys by app label.
 
     Studio checks ``key in deny_models`` lazily, so apps registered after this
     object is built (module ORM apps, the admin store app) are still covered.
     """
 
-    def __init__(self, apps: tuple[str, ...], extra: Any = ()) -> None:
+    def __init__(self, apps: tuple[str, ...], extra: Iterable[str] = ()) -> None:
         super().__init__(extra)
         self._apps = tuple(apps)
 
@@ -47,7 +51,6 @@ def admin_session_auth(
     active staff user holding ``permission``. The user name is stored in
     ``req.state["user"]`` so Studio's audit log records the real actor.
     """
-    from flaxon.http.request import Request
 
     async def check(req: Any) -> bool:
         scope = req.raw
@@ -87,7 +90,7 @@ def mount_studio(
     ``studio_kwargs`` go straight to ``Studio``.
     """
     try:
-        from tortoise_orm_studio import Studio
+        studio_class = import_attribute("tortoise_orm_studio", "Studio")
     except ImportError as exc:  # pragma: no cover - exercised without the extra
         raise RuntimeError('Studio is not installed. Run: pip install "flaxon[studio]"') from exc
 
@@ -96,13 +99,16 @@ def mount_studio(
         auth = admin_session_auth(app, permission, dashboard)
     if auth is None and not getattr(app, "debug", False):
         raise RuntimeError(
-            "mount_studio needs authentication outside debug mode: pass dashboard=configure_admin(app) or auth=..."
+            "mount_studio needs authentication outside debug mode: "
+            "pass dashboard=configure_admin(app) or auth=..."
         )
     if hide_internal:
-        studio_kwargs["deny_models"] = _AppPrefixes(INTERNAL_APPS, studio_kwargs.get("deny_models") or ())
-    studio_kwargs.setdefault("cursor_secret", str(getattr(app.settings, "SECRET_KEY", None) or "flaxon-studio"))
+        extra_denied = studio_kwargs.get("deny_models") or ()
+        studio_kwargs["deny_models"] = _AppPrefixes(INTERNAL_APPS, extra_denied)
+    secret = getattr(app.settings, "SECRET_KEY", None) or "flaxon-studio"
+    studio_kwargs.setdefault("cursor_secret", str(secret))
 
-    studio = Studio(read_only=read_only, auth=auth, **studio_kwargs)
+    studio = studio_class(read_only=read_only, auth=auth, **studio_kwargs)
     inner = studio.asgi()  # no tortoise_config: Flaxon's Database owns initialisation
 
     async def bound(scope: Any, receive: Any, send: Any) -> None:

@@ -2,8 +2,10 @@
 
 import subprocess
 import sys
-from flaxon.cli.generator import Generator
+
 from tests.integration.test_orm_management import command
+
+from flaxon.cli.generator import Generator
 
 
 def test_admin_orm_experience(tmp_path):
@@ -164,7 +166,9 @@ async def main():
         store.close()
 asyncio.run(main())
 """
-    result = subprocess.run([sys.executable, "-c", script], cwd=root, capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, "-c", script], cwd=root, capture_output=True, text=True, check=False
+    )
     assert result.returncode == 0, result.stdout + result.stderr
 
 
@@ -191,13 +195,16 @@ try:
 finally:
     store.close()
 """
-    result = subprocess.run([sys.executable, "-c", script], cwd=root, capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, "-c", script], cwd=root, capture_output=True, text=True, check=False
+    )
     assert result.returncode == 0, result.stderr
     result = subprocess.run(
         [sys.executable, "management.py", "migrate-admin-store", str(legacy)],
         cwd=root,
         capture_output=True,
         text=True,
+        check=False,
     )
     assert result.returncode != 0 and "must be empty" in result.stderr
     assert source.get("cms", "draft")["title"] == "Preserved"

@@ -43,8 +43,8 @@ class KeyboardOrder:
 @pytest.mark.timeout(120)
 def test_keyboard_only_create_and_edit(tmp_path):  # noqa: C901 - browser scenario
     pytest.importorskip("playwright.async_api")
-    import uvicorn  # noqa: PLC0415 - optional test dependency
-    from playwright.async_api import async_playwright  # noqa: PLC0415 - optional test dependency
+    import uvicorn
+    from playwright.async_api import async_playwright
 
     KeyboardOrder.rows = {}
     app = Flaxon("keyboard-resource")

@@ -14,7 +14,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             {% if can_export %}<a href="{{ prefix }}/{{ model.get_name() }}/export?format=json" class="px-3 py-2 bg-slate-700 rounded-lg text-sm" title="Export JSON"><i class="fas fa-download mr-1"></i>Export</a>{% endif %}
-            {% if can_import %}<form method="post" action="{{ prefix }}/{{ model.get_name() }}/import" enctype="multipart/form-data" class="flex items-center gap-2"><input type="hidden" name="_csrf" value="{{ dashboard.csrf_token() }}"><label class="px-3 py-2 bg-slate-700 rounded-lg text-sm cursor-pointer"><i class="fas fa-upload mr-1"></i>Import<input type="file" name="file" accept=".json,.csv,application/json,text/csv" class="sr-only" onchange="this.form.submit()">
+            {% if can_import %}<form method="post" action="{{ prefix }}/{{ model.get_name() }}/import" enctype="multipart/form-data" class="flex items-center gap-2"><input type="hidden" name="_csrf" value="{{ dashboard.csrf_token() }}"><label class="px-3 py-2 bg-slate-700 rounded-lg text-sm cursor-pointer"><i class="fas fa-upload mr-1"></i>Import<input type="file" name="file" accept=".json,.csv,application/json,text/csv" class="sr-only" data-auto-submit>
             </label>
         </form>
         {% endif %}
@@ -87,7 +87,7 @@
     {% if saved_views or filters or lenses %}
     <div class="fx-saved-views" aria-label="Saved views">
         <form method="get" action="{{ prefix }}/{{ model.get_name() }}" class="fx-saved-view-picker">
-            <select name="view" onchange="if(this.value){window.location.href=this.value;}">
+            <select name="view" data-nav-select>
                 <option value="">Saved views...</option>
                 {% for view in saved_views %}
                 <option value="{{ prefix }}/{{ model.get_name() }}/saved-views/{{ view.slug }}">{{ view.name }}</option>
@@ -126,9 +126,9 @@
     </div>
 
     {% if can_delete or actions %}
-    <form id="bulk-form" method="post" action="{{ prefix }}/{{ model.get_name() }}/actions/delete" onsubmit="var sel=this.querySelector('select[name=action]');var msg=sel?(sel.selectedOptions[0]?.dataset.confirm||''):'';return confirm(msg||'Apply this action to the selected records?')" class="flex items-center gap-2">
+    <form id="bulk-form" method="post" action="{{ prefix }}/{{ model.get_name() }}/actions/delete" data-confirm-bulk class="flex items-center gap-2">
         <input type="hidden" name="_csrf" value="{{ dashboard.csrf_token() }}">
-        <select name="action" onchange="this.form.action='{{ prefix }}/{{ model.get_name() }}/actions/' + this.value" class="bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm">
+        <select name="action" data-action-select data-action-base="{{ prefix }}/{{ model.get_name() }}/actions/" class="bg-slate-700 border border-slate-600 rounded px-3 py-2 text-sm">
             {% if can_delete %}
             <option value="delete" data-confirm="Delete the selected records?">Delete selected</option>
             {% endif %}

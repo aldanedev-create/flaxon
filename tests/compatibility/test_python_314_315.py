@@ -3,7 +3,6 @@ import sys
 
 import pytest
 
-
 SUPPORTED = {(3, 14), (3, 15)}
 
 

@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import asyncio
-import secrets
 import importlib
 import os
-import sqlite3
+import re
+import secrets
 import sys
 from pathlib import Path
 from urllib.parse import quote, unquote
-import re
 
 import pytest
 
@@ -79,11 +78,12 @@ def test_generated_app_serves_module_ui_assets_and_protected_admin(starter, monk
     assert app._flaxon_admin_store.list("users") == {}
 
 
-
 def test_admin_setup_hashes_persists_and_authenticates(starter, monkeypatch):
     management = importlib.import_module("management")
     password = secrets.token_urlsafe(20) + "Aa1!"
-    monkeypatch.setattr(__import__("flaxon.management", fromlist=["getpass"]).getpass, "getpass", lambda prompt: password)
+    monkeypatch.setattr(
+        __import__("flaxon.management", fromlist=["getpass"]).getpass, "getpass", lambda prompt: password
+    )
     assert management.main(["setup-admin", "--username", "owner"]) == 0
     store = AdminStore(str(starter / "data/admin.sqlite3"))
     record = store.get("users", "owner")
@@ -113,7 +113,9 @@ def test_admin_setup_accepts_chosen_password_with_production_advice(
     monkeypatch.setenv("FLAXON_DEBUG", debug)
     monkeypatch.setenv("FLAXON_SECRET_KEY", secrets.token_urlsafe(48))
     management = importlib.import_module("management")
-    monkeypatch.setattr(__import__("flaxon.management", fromlist=["getpass"]).getpass, "getpass", lambda prompt: password)
+    monkeypatch.setattr(
+        __import__("flaxon.management", fromlist=["getpass"]).getpass, "getpass", lambda prompt: password
+    )
     assert management.main([command, "--username", "owner"]) == 0
     app = importlib.import_module("app").app
     assert app._flaxon_admin_dashboard.auth.verify("owner", password)
@@ -128,7 +130,9 @@ def test_admin_setup_accepts_chosen_password_with_production_advice(
 def test_invalid_admin_passwords_create_no_account(starter, monkeypatch, passwords):
     management = importlib.import_module("management")
     answers = iter(passwords)
-    monkeypatch.setattr(__import__("flaxon.management", fromlist=["getpass"]).getpass, "getpass", lambda prompt: next(answers))
+    monkeypatch.setattr(
+        __import__("flaxon.management", fromlist=["getpass"]).getpass, "getpass", lambda prompt: next(answers)
+    )
     with pytest.raises(SystemExit) as error:
         management.main(["setup-admin", "--username", "owner"])
     assert error.value.code == 1
@@ -264,6 +268,7 @@ def test_custom_commands_are_discovered_in_fresh_python_processes(starter):
             text=True,
             capture_output=True,
             timeout=10,
+            check=False,
         )
         assert result.returncode == 0, result.stderr
         expected = "Welcome to my-project" if command == "welcome" else "talking to a Flaxon module"
@@ -301,8 +306,9 @@ def test_management_build_failure_stops_deployment(starter, monkeypatch):
 
 def test_management_build_reports_missing_ui(starter, monkeypatch):
     monkeypatch.chdir(starter)
-    from flaxon import management as commands
     from types import SimpleNamespace
+
+    from flaxon import management as commands
 
     monkeypatch.setattr(commands, "load_application", lambda path: SimpleNamespace())
     with pytest.raises(SystemExit) as error:

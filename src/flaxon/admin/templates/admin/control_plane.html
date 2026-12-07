@@ -56,7 +56,7 @@
   </section>
   {% endif %}
 </div>
-<script>
+<script nonce="{{ csp_nonce() }}">
 (() => {
   const root = document.querySelector('[data-control-plane]');
   if (!root) return;

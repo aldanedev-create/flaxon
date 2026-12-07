@@ -5,8 +5,13 @@ import time
 import pytest
 
 from flaxon import Flaxon
-from flaxon.admin.production import DurableJobStore, ImmutableAuditLog, NotificationService, ResumableUploadStore
 from flaxon.admin import AdminDashboard
+from flaxon.admin.production import (
+    DurableJobStore,
+    ImmutableAuditLog,
+    NotificationService,
+    ResumableUploadStore,
+)
 from flaxon.admin.services import AdminStore
 from flaxon.security.password import PasswordHasher
 from flaxon.testing import TestClient
@@ -99,6 +104,10 @@ def test_media_workspace_filters_signed_urls_and_bulk_actions(tmp_path):
     assert signed.status_code == 200 and signed.json()["url"].endswith("documents/readme.txt")
     created_folder = client.post("/admin/media/folders", json_data={"name": "archive"}, headers=headers)
     assert created_folder.status_code == 200 and "archive" in created_folder.json()["folders"]
-    bulk = client.post("/admin/media/bulk", json_data={"action": "delete", "names": ["documents/readme.txt"]}, headers=headers)
+    bulk = client.post(
+        "/admin/media/bulk",
+        json_data={"action": "delete", "names": ["documents/readme.txt"]},
+        headers=headers,
+    )
     assert bulk.status_code == 200 and bulk.json()["deleted"] == 1
     assert not dashboard.media.exists("documents/readme.txt")

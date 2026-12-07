@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from typing import ClassVar
 
 from flaxon import Flaxon
 from flaxon.admin import AdminDashboard, admin_model
@@ -38,13 +39,11 @@ def test_cms_survives_high_volume_queries_and_resource_mutations():
     # without tripping the production mutation rate limit.
     article = cms.content_types["article"]
     for index in range(249):
-        article.create(
-            {
-                "title": f"Article {index:03d}",
-                "body": f"Body {index} searchable" if index % 10 == 1 else "Body",
-                "status": "published" if index % 2 else "draft",
-            }
-        )
+        article.create({
+            "title": f"Article {index:03d}",
+            "body": f"Body {index} searchable" if index % 10 == 1 else "Body",
+            "status": "published" if index % 2 else "draft",
+        })
 
     created = client.post(
         "/admin/cms/api/article/items",
@@ -74,7 +73,9 @@ def test_cms_survives_high_volume_queries_and_resource_mutations():
     assert client.get("/admin/cms/api/article/items?per_page=0", headers=headers).status_code == 200
     assert client.get("/admin/cms/api/article/items?per_page=9999", headers=headers).json()["per_page"] == 200
 
-    invalid = client.post("/admin/cms/api/article/items", json_data={"body": "missing title"}, headers=headers)
+    invalid = client.post(
+        "/admin/cms/api/article/items", json_data={"body": "missing title"}, headers=headers
+    )
     assert invalid.status_code in {400, 422}
 
     no_csrf = client.post(
@@ -97,16 +98,24 @@ def test_cms_survives_high_volume_queries_and_resource_mutations():
     )
     assert comment.status_code == 201
     comment_id = comment.json()["id"]
-    assert client.patch(
-        f"/admin/cms/api/comments/{comment_id}",
-        json_data={"status": "approved"},
-        headers=headers,
-    ).json()["status"] == "approved"
-    assert client.put(
-        "/admin/cms/api/menus/main",
-        json_data=[{"label": "Home", "url": "/", "children": [{"label": "Articles", "url": "/articles"}]}],
-        headers=headers,
-    ).status_code == 200
+    assert (
+        client.patch(
+            f"/admin/cms/api/comments/{comment_id}",
+            json_data={"status": "approved"},
+            headers=headers,
+        ).json()["status"]
+        == "approved"
+    )
+    assert (
+        client.put(
+            "/admin/cms/api/menus/main",
+            json_data=[
+                {"label": "Home", "url": "/", "children": [{"label": "Articles", "url": "/articles"}]}
+            ],
+            headers=headers,
+        ).status_code
+        == 200
+    )
 
 
 def test_admin_model_lists_and_protected_mutations_under_load():
@@ -115,7 +124,7 @@ def test_admin_model_lists_and_protected_mutations_under_load():
 
     @admin_model(search_fields=["name"], list_filter=["active"], list_display=["id", "name", "active"])
     class Product:
-        _items = {}
+        _items: ClassVar[dict] = {}
         _next_id = 1
 
         @classmethod

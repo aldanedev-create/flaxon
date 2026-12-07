@@ -47,6 +47,7 @@ from flaxon.http import HTMLResponse, JSONResponse, Request, Response
 from flaxon.security import Sanitizer
 
 from .authorization import canonical_model_permission
+from .security import csp_nonce
 from .services import AdminAuth
 
 _PACKAGE_DIR = Path(__file__).parent
@@ -749,6 +750,7 @@ class CMS:
         html = self.template_path.read_text(encoding="utf-8")
         html = html.replace("__CMS_API_BASE__", f"{self.url_prefix}/api")
         html = html.replace("__CMS_TITLE__", self.title)
+        html = html.replace("{{ csp_nonce() }}", csp_nonce())
         dashboard = getattr(self.app, "_flaxon_admin_dashboard", None)
         html = html.replace("__CMS_CSRF_TOKEN__", dashboard.csrf_token() if dashboard else "")
         return HTMLResponse(html)

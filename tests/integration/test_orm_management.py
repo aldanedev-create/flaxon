@@ -1,4 +1,5 @@
 """Verify the public generated-project workflow, not just adapter internals."""
+
 import subprocess
 import sys
 
@@ -6,7 +7,13 @@ from flaxon.cli.generator import Generator
 
 
 def command(root, *args):
-    result = subprocess.run([sys.executable, str(root / "management.py"), *args], cwd=root.parent, capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, str(root / "management.py"), *args],
+        cwd=root.parent,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert result.returncode == 0, result.stdout + result.stderr
     return result.stdout
 
@@ -23,10 +30,13 @@ def test_generated_python_migration_workflow(tmp_path):
     assert "0001_initial" in command(root, "migrate", "--status")
     assert "No migrations to apply" in command(root, "migrate")
     models = root / "models.py"
-    models.write_text(models.read_text().replace('    body =', '    priority = fields.IntField(default=0)\n    body ='))
+    models.write_text(
+        models.read_text().replace("    body =", "    priority = fields.IntField(default=0)\n    body =")
+    )
     assert "0002" in command(root, "makemigrations", "--name", "add_priority")
     command(root, "migrate")
     import sqlite3
+
     with sqlite3.connect(root / "data/app.sqlite3") as connection:
         names = {row[1] for row in connection.execute("PRAGMA table_info(project_notes)")}
         assert "priority" in names
@@ -40,7 +50,7 @@ def test_generated_admin_navigation_crud_and_csrf(tmp_path):
     command(root, "makemigrations")
     command(root, "migrate")
     # Run in a separate interpreter to isolate project imports from other tests.
-    script = r'''
+    script = r"""
 import asyncio, re, secrets
 import httpx
 from app import app
@@ -86,8 +96,10 @@ async def main():
     finally:
         await app.lifecycle.shutdown()
 asyncio.run(main())
-'''
-    result = subprocess.run([sys.executable, "-c", script], cwd=root, capture_output=True, text=True)
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script], cwd=root, capture_output=True, text=True, check=False
+    )
     assert result.returncode == 0, result.stdout + result.stderr
 
 
@@ -97,21 +109,32 @@ def test_module_model_discovery_and_foreign_keys(tmp_path):
     feature = root / "modules/projects"
     feature.mkdir()
     (feature / "__init__.py").write_text("")
-    (feature / "models.py").write_text('''from flaxon.db import Model, fields
+    (feature / "models.py").write_text("""from flaxon.db import Model, fields
 class Project(Model):
     id = fields.IntField(primary_key=True)
     name = fields.CharField(max_length=80)
     note = fields.ForeignKeyField("models.ProjectNote", related_name="projects")
-''')
-    (feature / "module.py").write_text('''from flaxon.modules import FlaxonModule
+""")
+    (feature / "module.py").write_text("""from flaxon.modules import FlaxonModule
 projects = FlaxonModule("projects", models_module="modules.projects.models")
-''')
-    (feature / "admin.py").write_text('''from .models import Project
+""")
+    (feature / "admin.py").write_text("""from .models import Project
 def register(admin):
     admin.register(Project, search_fields=["name"])
-''')
+""")
     app = root / "app.py"
-    app.write_text(app.read_text().replace('from modules.welcome.module import welcome', 'from modules.welcome.module import welcome\nfrom modules.projects.module import projects').replace('    # Management discovers', '    app.mount_module(projects, prefix="/projects")\n\n    # Management discovers'))
+    app.write_text(
+        app
+        .read_text()
+        .replace(
+            "from modules.welcome.module import welcome",
+            "from modules.welcome.module import welcome\nfrom modules.projects.module import projects",
+        )
+        .replace(
+            "    # Management discovers",
+            '    app.mount_module(projects, prefix="/projects")\n\n    # Management discovers',
+        )
+    )
     command(root, "check")
     output = command(root, "makemigrations")
     assert "projects.0001_initial" in output
@@ -121,11 +144,17 @@ def register(admin):
 
 def test_admin_cms_do_not_treat_orm_lifecycle_as_sql_adapter(tmp_path):
     from types import SimpleNamespace
+
     from flaxon import Flaxon
     from flaxon.admin import AdminDashboard
     from flaxon.admin.cms import CMS
-    settings = SimpleNamespace(__file__=str(tmp_path / "settings.py"), BASE_DIR=tmp_path,
-                               DEBUG=True, DATABASE_URL=f"sqlite://{tmp_path / 'app.sqlite3'}")
+
+    settings = SimpleNamespace(
+        __file__=str(tmp_path / "settings.py"),
+        BASE_DIR=tmp_path,
+        DEBUG=True,
+        DATABASE_URL=f"sqlite://{tmp_path / 'app.sqlite3'}",
+    )
     app = Flaxon.from_settings(settings)
     admin = AdminDashboard(app, users=[], storage_path=str(tmp_path / "admin.sqlite3"))
     cms = CMS(app, auth=admin.auth)

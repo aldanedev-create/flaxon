@@ -59,18 +59,24 @@ def app_with_jinax(template_dir):
 
     @app.get("/")
     async def home(request):
-        return await request.render("home.html", {
-            "name": "Flaxon",
-            "items": ["Routing", "Validation", "Templates", "WebSockets"],
-        })
+        return await request.render(
+            "home.html",
+            {
+                "name": "Flaxon",
+                "items": ["Routing", "Validation", "Templates", "WebSockets"],
+            },
+        )
 
     @app.get("/variable")
     async def variable(request):
-        return await request.render("variable.html", {
-            "title": "Variable Test",
-            "description": "Testing variable rendering",
-            "user": {"name": "Alice", "email": "alice@example.com"},
-        })
+        return await request.render(
+            "variable.html",
+            {
+                "title": "Variable Test",
+                "description": "Testing variable rendering",
+                "user": {"name": "Alice", "email": "alice@example.com"},
+            },
+        )
 
     return app
 
@@ -121,11 +127,14 @@ def test_jinax_custom_filter(template_dir):
 
     @app.get("/filter")
     async def filter_test(request):
-        return await request.render("variable.html", {
-            "title": "Filter Test",
-            "description": "Testing currency filter",
-            "user": {"name": "Product", "email": "$49.99"},
-        })
+        return await request.render(
+            "variable.html",
+            {
+                "title": "Filter Test",
+                "description": "Testing currency filter",
+                "user": {"name": "Product", "email": "$49.99"},
+            },
+        )
 
     client = TestClient(app)
     response = client.get("/filter")

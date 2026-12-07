@@ -2,8 +2,9 @@ import asyncio
 import os
 import sys
 import tempfile
+from collections.abc import AsyncGenerator, Generator
 from pathlib import Path
-from typing import Any, AsyncGenerator, Generator
+from typing import Any
 
 import pytest
 
@@ -28,8 +29,7 @@ def event_loop() -> Generator[asyncio.AbstractEventLoop, None, None]:
 @pytest.fixture
 def app() -> Flaxon:
     """Create a test application instance."""
-    app = Flaxon("test-app", debug=True)
-    return app
+    return Flaxon("test-app", debug=True)
 
 
 @pytest.fixture
@@ -51,8 +51,7 @@ def temp_db_path() -> Generator[str, None, None]:
     fd, path = tempfile.mkstemp(suffix=".db")
     os.close(fd)
     yield path
-    if os.path.exists(path):
-        os.unlink(path)
+    Path(path).unlink(missing_ok=True)
 
 
 @pytest.fixture

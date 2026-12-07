@@ -2,13 +2,11 @@ from __future__ import annotations
 
 import asyncio
 from types import SimpleNamespace
-import pytest
 
 from flaxon import Flaxon
-from flaxon.admin.cms import CMS
-from flaxon.admin.cms import CMSField, ContentType
-from flaxon.admin.services import AdminStore
 from flaxon.admin import AdminDashboard
+from flaxon.admin.cms import CMS, CMSField, ContentType
+from flaxon.admin.services import AdminStore
 from flaxon.testing import TestClient
 
 
@@ -80,7 +78,9 @@ def test_admin_notifications_persist_and_can_be_marked_read(tmp_path):
     store = AdminStore(str(tmp_path / "admin.sqlite3"))
     app = Flaxon("notifications")
     dashboard = AdminDashboard(app, store=store, users=[{"username": "admin", "password": "Admin123!"}])
-    dashboard.record_activity("updated", "article", SimpleNamespace(user=SimpleNamespace(username="admin")), "1")
+    dashboard.record_activity(
+        "updated", "article", SimpleNamespace(user=SimpleNamespace(username="admin")), "1"
+    )
     token = asyncio.run(dashboard.auth.login("admin", "Admin123!"))
     headers = {"cookie": f"session_id={token}", "x-csrf-token": dashboard.csrf_token()}
     client = TestClient(app)
@@ -94,7 +94,9 @@ def test_admin_notifications_persist_and_can_be_marked_read(tmp_path):
 
 def test_media_thumbnail_contains_dimensions(tmp_path):
     from io import BytesIO
+
     from PIL import Image
+
     from flaxon.files import FileStorage
     from flaxon.files.upload import UploadedFile
 

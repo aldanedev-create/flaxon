@@ -47,20 +47,16 @@ def test_fastmcp_mount_delegates_path_and_lifecycle() -> None:
 
         async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
             assert scope["path"] == "/"
-            await send(
-                {
-                    "type": "http.response.start",
-                    "status": 200,
-                    "headers": [(b"content-type", b"application/json")],
-                }
-            )
-            await send(
-                {
-                    "type": "http.response.body",
-                    "body": b'{"mcp":true}',
-                    "more_body": False,
-                }
-            )
+            await send({
+                "type": "http.response.start",
+                "status": 200,
+                "headers": [(b"content-type", b"application/json")],
+            })
+            await send({
+                "type": "http.response.body",
+                "body": b'{"mcp":true}',
+                "more_body": False,
+            })
 
     class FakeFastMCP:
         def http_app(self, **options: Any) -> MountedMCPApp:

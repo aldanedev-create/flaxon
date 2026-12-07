@@ -1,5 +1,5 @@
 {# Progressive enhancement: hide and disable fields whose depends_on rule is unmet. #}
-<script>
+<script nonce="{{ csp_nonce() }}">
 (function () {
   document.querySelectorAll('[data-depends-on]').forEach(function (field) {
     var target = field.getAttribute('data-depends-on');

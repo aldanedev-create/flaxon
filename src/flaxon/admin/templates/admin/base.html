@@ -130,7 +130,7 @@
                     <a href="{{ dashboard.url_prefix if dashboard else (url_prefix if url_prefix else '/admin') }}/notifications" class="mobile-menu-link"><i aria-hidden="true" class="fas fa-bell"></i>Notifications</a>
                     {% endif %}
                     <a href="{{ dashboard.url_prefix if dashboard else (url_prefix if url_prefix else '/admin') }}/profile" class="mobile-menu-link"><i aria-hidden="true" class="fas fa-user"></i>Profile</a>
-                    <a href="{{ dashboard.url_prefix if dashboard else (url_prefix if url_prefix else '/admin') }}/logout" class="mobile-menu-link text-red-400"><i aria-hidden="true" class="fas fa-right-from-bracket"></i>Log out</a>
+                    <form method="post" action="{{ dashboard.url_prefix if dashboard else (url_prefix if url_prefix else '/admin') }}/logout" class="contents"><input type="hidden" name="_csrf" value="{{ dashboard.csrf_token() if dashboard else '' }}"><button type="submit" class="mobile-menu-link text-red-400 w-full text-left"><i aria-hidden="true" class="fas fa-right-from-bracket"></i>Log out</button></form>
                     {% if dashboard and dashboard.app._flaxon_cms is defined %}
                     <a href="{{ dashboard.app._flaxon_cms.url_prefix }}/" class="mobile-menu-link"><i aria-hidden="true" class="fas fa-pen-to-square"></i>CMS</a>{% endif %}
                 </nav>
@@ -191,7 +191,7 @@
                     {% if dashboard and dashboard.control_plane %}
                         <a href="{{ base_prefix }}/health" class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/30 transition"><i aria-hidden="true" class="fas fa-heart-pulse w-5"></i><span>Fleet health</span></a>
                     {% endif %}
-                        <a href="{{ base_prefix }}/logout" class="flex items-center gap-3 px-3 py-2 rounded-lg text-red-400 hover:bg-red-500/10 transition"><i aria-hidden="true" class="fas fa-right-from-bracket w-5"></i><span>Log out</span></a>
+                        <form method="post" action="{{ base_prefix }}/logout" class="contents"><input type="hidden" name="_csrf" value="{{ dashboard.csrf_token() if dashboard else '' }}"><button type="submit" class="flex w-full items-center gap-3 px-3 py-2 rounded-lg text-red-400 hover:bg-red-500/10 transition text-left"><i aria-hidden="true" class="fas fa-right-from-bracket w-5"></i><span>Log out</span></button></form>
                     </div>
                 </div>
             </aside>
@@ -208,7 +208,7 @@
     {% if dashboard and dashboard.config.custom_scripts %}<script src="{{ dashboard.config.custom_scripts }}" defer></script>{% endif %}
     {% block extra_scripts %}{% endblock %}
 
-    <script>
+    <script nonce="{{ csp_nonce() }}">
         function adminApp() {
             return {
                 darkMode: localStorage.getItem('admin-dark-mode') !== 'false',
@@ -265,7 +265,7 @@
             <p class="fx-palette-hint">Ctrl/Cmd+K to open &middot; Esc to close</p>
         </div>
     </div>
-    <script>
+    <script nonce="{{ csp_nonce() }}">
         (function () {
             var dialog = document.getElementById('fx-palette');
             if (!dialog) { return; }

@@ -21,10 +21,15 @@ def test_sql_composition_rejects_unsafe_identifiers(name):
 
 
 def test_sql_composition_keeps_values_out_of_statement():
-    assert statement(
-        "INSERT INTO {table} ({columns}) VALUES ({parameters})",
-        table="projects", columns=Columns(["name", "owner_id"]), parameters=Parameters(2),
-    ) == "INSERT INTO projects (name, owner_id) VALUES ($1, $2)"
+    assert (
+        statement(
+            "INSERT INTO {table} ({columns}) VALUES ({parameters})",
+            table="projects",
+            columns=Columns(["name", "owner_id"]),
+            parameters=Parameters(2),
+        )
+        == "INSERT INTO projects (name, owner_id) VALUES ($1, $2)"
+    )
     assert Assignments(["name", "owner_id"], start=3).render() == "name = $3, owner_id = $4"
 
 

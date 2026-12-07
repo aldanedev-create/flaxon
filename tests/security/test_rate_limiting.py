@@ -3,7 +3,7 @@ import asyncio
 import pytest
 
 from flaxon import Flaxon
-from flaxon.security import DistributedRateLimiter, RateLimitMiddleware, RateLimiter
+from flaxon.security import DistributedRateLimiter, RateLimiter, RateLimitMiddleware
 from flaxon.testing import TestClient
 
 
@@ -11,8 +11,6 @@ def test_rate_limiter_basic():
     limiter = RateLimiter(requests=3, window_seconds=10)
 
     scope = {"client": ("127.0.0.1", 12345)}
-
-    import asyncio
 
     async def run_test():
         assert await limiter.check(scope) is True
@@ -28,8 +26,6 @@ def test_rate_limiter_key_func():
         return scope.get("user_id", "anonymous")
 
     limiter = RateLimiter(requests=2, window_seconds=10, key_func=key_func)
-
-    import asyncio
 
     async def run_test():
         scope1 = {"user_id": "user1"}
@@ -50,8 +46,6 @@ def test_rate_limiter_remaining():
     limiter = RateLimiter(requests=5, window_seconds=10)
 
     scope = {"client": ("127.0.0.1", 12345)}
-
-    import asyncio
 
     async def run_test():
         assert limiter.get_remaining(scope) == 5

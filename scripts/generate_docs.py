@@ -5,11 +5,10 @@ Documentation generator for Flaxon.
 This script generates API documentation from the source code.
 """
 
+import argparse
 import importlib
 import inspect
 import json
-import os
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +29,7 @@ def get_module_docstrings() -> dict[str, str]:
         try:
             module = importlib.import_module(module_path)
             docstrings[module_path] = inspect.getdoc(module) or ""
-        except Exception:
+        except Exception:  # noqa: S112 - modules that cannot be imported are left out of the docs
             continue
 
     return docstrings
@@ -62,7 +61,7 @@ def get_class_docstrings() -> dict[str, dict[str, Any]]:
                         "docstring": doc,
                         "methods": get_method_docstrings(obj),
                     }
-        except Exception:
+        except Exception:  # noqa: S112 - modules that cannot be imported are left out of the docs
             continue
 
     return docstrings
@@ -96,7 +95,7 @@ def generate_markdown_docs(api_docs: dict[str, Any]) -> None:
     docs_dir = Path("docs/api")
     docs_dir.mkdir(parents=True, exist_ok=True)
 
-    for class_path, class_info in api_docs["classes"].items():
+    for class_info in api_docs["classes"].values():
         md_content = []
 
         md_content.append(f"# {class_info['name']}\n")
@@ -126,7 +125,7 @@ def generate_index_docs(api_docs: dict[str, Any]) -> None:
     md_content.append("# API Reference\n")
     md_content.append("## Classes\n")
 
-    for class_path, class_info in sorted(api_docs["classes"].items()):
+    for _class_path, class_info in sorted(api_docs["classes"].items()):
         file_name = f"{class_info['name'].lower()}.md"
         md_content.append(f"- [{class_info['name']}]({file_name})")
 
@@ -147,8 +146,6 @@ def generate_index_docs(api_docs: dict[str, Any]) -> None:
 
 def main() -> None:
     """Main entry point."""
-    import argparse
-
     parser = argparse.ArgumentParser(description="Generate Flaxon documentation")
     parser.add_argument(
         "--format",

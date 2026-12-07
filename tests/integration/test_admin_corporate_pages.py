@@ -25,7 +25,13 @@ class CorporateRecord:
 
 class EditableRecord:
     items: ClassVar[dict[str, dict[str, object]]] = {
-        "1": {"id": "1", "name": "Northwind", "description": "Primary account", "active": True, "metadata": {"tier": "gold"}},
+        "1": {
+            "id": "1",
+            "name": "Northwind",
+            "description": "Primary account",
+            "active": True,
+            "metadata": {"tier": "gold"},
+        },
     }
 
     @classmethod
@@ -105,22 +111,20 @@ def test_edit_workspace_renders_metadata_and_supports_save_modes():
     assert page.status_code == 200
     assert "Save and continue" in page.text
     assert "Save and add another" in page.text
-    assert 'data-json-field' in page.text
+    assert "data-json-field" in page.text
     assert "Primary account" in page.text
     assert "Read-only" in page.text
 
-    body = urlencode(
-        {
-            "_csrf": admin.csrf_token(),
-            "_version": "",
-            "_save": "continue",
-            "id": "must-not-change",
-            "name": "Updated account",
-            "description": "Updated description",
-            "active": "false",
-            "metadata": '{"tier": "silver"}',
-        }
-    )
+    body = urlencode({
+        "_csrf": admin.csrf_token(),
+        "_version": "",
+        "_save": "continue",
+        "id": "must-not-change",
+        "name": "Updated account",
+        "description": "Updated description",
+        "active": "false",
+        "metadata": '{"tier": "silver"}',
+    })
     saved = client.post(
         "/admin/account/1/edit",
         content=body,

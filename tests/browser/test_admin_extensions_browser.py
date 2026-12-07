@@ -30,9 +30,9 @@ from flaxon_admin_rating import RatingExtension, RatingField  # noqa: E402
 @pytest.mark.timeout(300)
 def test_extension_field_card_and_page_in_real_browser(tmp_path):
     pytest.importorskip("playwright.async_api")
-    import uvicorn  # noqa: PLC0415 - optional test dependency
-    from playwright.async_api import async_playwright  # noqa: PLC0415 - optional test dependency
-    from tortoise import Model, Tortoise, fields  # noqa: PLC0415 - optional test dependency
+    import uvicorn
+    from playwright.async_api import async_playwright
+    from tortoise import Model, Tortoise, fields
 
     module = ModuleType("browser_extension_models")
     sys.modules["browser_extension_models"] = module

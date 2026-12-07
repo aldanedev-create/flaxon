@@ -53,7 +53,7 @@
         <article class="media-card" data-media-card data-name="{{ file.relative_name }}" data-url="{{ file.url }}">
           <div class="media-card-check"><input type="checkbox" name="media" value="{{ file.relative_name }}" data-media-check aria-label="Select {{ file.name }}"></div>
           <div class="media-preview{% if not file.is_image %} media-preview-file{% endif %}">
-            {% if file.is_image %}<img src="{{ file.metadata.get('thumbnail_url') or file.url }}" data-original-url="{{ file.url }}" alt="{{ file.metadata.get('alt', file.name) }}" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.originalUrl">{% else %}<i class="fas {% if file.metadata.get('content_type') == 'application/pdf' %}fa-file-pdf{% else %}fa-file-lines{% endif %}"></i>{% endif %}
+            {% if file.is_image %}<img src="{{ file.metadata.get('thumbnail_url') or file.url }}" data-original-url="{{ file.url }}" alt="{{ file.metadata.get('alt', file.name) }}" loading="lazy" data-fallback-src>{% else %}<i class="fas {% if file.metadata.get('content_type') == 'application/pdf' %}fa-file-pdf{% else %}fa-file-lines{% endif %}"></i>{% endif %}
             <span class="media-type-badge">{{ file.metadata.get('content_type', file.extension|default('file')) }}</span>
           </div>
           <div class="media-card-body">
@@ -93,7 +93,7 @@
 
 <dialog class="media-dialog" data-rename-dialog><form class="media-dialog-panel" data-rename-form><div class="media-dialog-header"><div><p class="admin-eyebrow">Asset name</p><h2>Rename media</h2><p data-rename-current class="media-dialog-subtitle"></p></div><button type="button" class="media-close" data-close-dialog aria-label="Close rename dialog"><i class="fas fa-xmark"></i></button></div><label class="media-field"><span>Filename or folder path</span><input name="name" required maxlength="240"></label><p class="media-form-error" data-rename-error></p><div class="media-dialog-actions"><button type="button" class="media-button media-button-muted" data-close-dialog>Cancel</button><button class="media-button media-button-primary" type="submit"><i class="fas fa-check"></i>Save name</button></div></form></dialog>
 
-<script>
+<script nonce="{{ csp_nonce() }}">
 (() => {
   const csrf = '{{ dashboard.csrf_token() }}';
   const prefix = '{{ dashboard.url_prefix }}';

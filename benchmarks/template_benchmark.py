@@ -108,9 +108,12 @@ def benchmark_loop_template() -> dict[str, Any]:
 
         @app.get("/")
         async def home(request):
-            return await request.render("loop.html", {
-                "items": [{"name": f"Item {i}", "value": i} for i in range(100)],
-            })
+            return await request.render(
+                "loop.html",
+                {
+                    "items": [{"name": f"Item {i}", "value": i} for i in range(100)],
+                },
+            )
 
         client = TestClient(app)
 
@@ -140,14 +143,14 @@ def benchmark_complex_template() -> dict[str, Any]:
 
         @app.get("/")
         async def home(request):
-            return await request.render("complex.html", {
-                "title": "Complex Template",
-                "items": [{"name": f"Item {i}", "value": i} for i in range(100)],
-                "users": [
-                    {"name": f"User {i}", "email": f"user{i}@example.com"}
-                    for i in range(50)
-                ],
-            })
+            return await request.render(
+                "complex.html",
+                {
+                    "title": "Complex Template",
+                    "items": [{"name": f"Item {i}", "value": i} for i in range(100)],
+                    "users": [{"name": f"User {i}", "email": f"user{i}@example.com"} for i in range(50)],
+                },
+            )
 
         client = TestClient(app)
 
@@ -177,11 +180,14 @@ def benchmark_filters_template() -> dict[str, Any]:
 
         @app.get("/")
         async def home(request):
-            return await request.render("filters.html", {
-                "name": "hello world",
-                "price": 99.99,
-                "date": "2024-01-01T00:00:00",
-            })
+            return await request.render(
+                "filters.html",
+                {
+                    "name": "hello world",
+                    "price": 99.99,
+                    "date": "2024-01-01T00:00:00",
+                },
+            )
 
         client = TestClient(app)
 
@@ -233,14 +239,13 @@ def benchmark_template_caching() -> dict[str, Any]:
 
 def run_benchmarks() -> list[dict[str, Any]]:
     """Run all template benchmarks."""
-    results = [
+    return [
         benchmark_simple_template(),
         benchmark_loop_template(),
         benchmark_complex_template(),
         benchmark_filters_template(),
         benchmark_template_caching(),
     ]
-    return results
 
 
 def main() -> None:
@@ -258,10 +263,9 @@ def main() -> None:
             if key not in ["name", "time_seconds"]:
                 print(f"  {key}: {value}")
 
-    import os
-    os.makedirs("benchmarks/results", exist_ok=True)
+    Path("benchmarks/results").mkdir(parents=True, exist_ok=True)
 
-    with open("benchmarks/results/template_benchmark.json", "w") as f:
+    with Path("benchmarks/results/template_benchmark.json").open("w") as f:
         json.dump(results, f, indent=2)
 
     print("\nResults saved to benchmarks/results/template_benchmark.json")

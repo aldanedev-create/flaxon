@@ -12,6 +12,7 @@ except ImportError:
     BaseModel = None
 
 if BaseModel is not None:
+
     class ProductPayload(BaseModel):
         name: str
         price: float
@@ -31,7 +32,9 @@ def test_constructor_enables_openapi_and_infers_routes():
         tags=["users"],
         operation_id="get_user",
     )
-    async def get_user(user_id: int, limit: int = Query(20, ge=1, le=100, description="Page size")) -> UserPayload:
+    async def get_user(
+        user_id: int, limit: int = Query(20, ge=1, le=100, description="Page size")
+    ) -> UserPayload:
         return {"name": f"User {user_id}"}
 
     @app.post("/users", responses={201: (UserPayload, "Created")})

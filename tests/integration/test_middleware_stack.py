@@ -2,8 +2,7 @@ import pytest
 
 from flaxon import Flaxon
 from flaxon.middleware import CORSMiddleware, Middleware, RequestIDMiddleware, SecurityHeadersMiddleware
-from flaxon.security import CORSMiddleware as SecurityCORSMiddleware
-from flaxon.security import RateLimitMiddleware
+from flaxon.security import CORSMiddleware as SecurityCORSMiddleware, RateLimitMiddleware
 from flaxon.testing import TestClient
 
 

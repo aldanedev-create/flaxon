@@ -25,7 +25,10 @@ async def test_admin_migration_applies_and_rolls_back_on_sqlite(tmp_path):
 
     rolled_back = await runner.rollback()
     assert rolled_back == applied
-    assert await database.fetch_val(
-        "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'flaxon_admin_users'"
-    ) == 0
+    assert (
+        await database.fetch_val(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'flaxon_admin_users'"
+        )
+        == 0
+    )
     await database.close()

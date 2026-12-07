@@ -1,5 +1,4 @@
 import asyncio
-import json
 
 import pytest
 
@@ -26,10 +25,13 @@ def app() -> Flaxon:
         await socket.join(room_id)
         try:
             async for message in socket.iter_json():
-                await socket.broadcast_json(room_id, {
-                    "room": room_id,
-                    "message": message,
-                })
+                await socket.broadcast_json(
+                    room_id,
+                    {
+                        "room": room_id,
+                        "message": message,
+                    },
+                )
         finally:
             await socket.leave(room_id)
 
@@ -51,7 +53,6 @@ def app() -> Flaxon:
 
 
 def test_websocket_echo():
-    import asyncio
 
     app = Flaxon("test")
 
@@ -81,7 +82,6 @@ def test_websocket_echo():
 
 
 def test_websocket_chat_room():
-    import asyncio
 
     app = Flaxon("test")
 
@@ -91,10 +91,13 @@ def test_websocket_chat_room():
         await socket.join(room_id)
         try:
             async for message in socket.iter_json():
-                await socket.broadcast_json(room_id, {
-                    "room": room_id,
-                    "message": message,
-                })
+                await socket.broadcast_json(
+                    room_id,
+                    {
+                        "room": room_id,
+                        "message": message,
+                    },
+                )
         finally:
             await socket.leave(room_id)
 
@@ -120,7 +123,6 @@ def test_websocket_chat_room():
 
 
 def test_websocket_authentication():
-    import asyncio
 
     app = Flaxon("test")
 
@@ -153,7 +155,6 @@ def test_websocket_authentication():
 
 
 def test_websocket_invalid_path():
-    import asyncio
 
     app = Flaxon("test")
 

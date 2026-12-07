@@ -46,6 +46,7 @@ from .production import (
 )
 from .registry import Registry, default_registry, evaluate_permission_hook
 from .saved_views import SavedViewStore
+from .security import AdminSecurityMiddleware, csp_nonce
 from .services import (
     AdminActivity,
     AdminAuth,
@@ -119,6 +120,13 @@ class AdminDashboard:
         self.hooks: dict[str, list[Any]] = {}
         self.jinax = Jinax(template_dir or _PACKAGE_TEMPLATE_DIR, auto_reload=True)
         self.jinax.add_global("dashboard", self)
+        self.jinax.add_global("csp_nonce", csp_nonce)
+        if self.config.security_headers and hasattr(app, "add_middleware"):
+            app.add_middleware(
+                AdminSecurityMiddleware,
+                prefix=self.url_prefix or "/",
+                policy=self.config.content_security_policy,
+            )
         self.store = store or (AdminStore(storage_path) if storage_path else None)
         # The ORM lifecycle object is not the legacy SQL adapter. Metadata uses
         # the dashboard's AdminStore unless a compatible SQL adapter is supplied.
@@ -1262,7 +1270,15 @@ class AdminDashboard:
         return response
 
     async def logout(self, request: Request) -> Response:
-        """End the current authenticated session."""
+        """End the current authenticated session.
+
+        Only POST with a valid CSRF token ends the session, so a third-party page cannot log an
+        administrator out with a cross-site GET (image tag, link prefetch, redirect).
+        """
+        if request.method != "POST":
+            return RedirectResponse(f"{self.url_prefix}/", status_code=303)
+        form = await request.form()
+        self.validate_csrf(self._form_dict(form))
         await self.auth.logout(request)
         response = RedirectResponse(f"{self.url_prefix}/login", status_code=302)
         self.auth.clear_cookie(response)

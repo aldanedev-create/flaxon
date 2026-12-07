@@ -28,15 +28,32 @@ async def test_sqlite_adapter_crud_placeholders_and_transactions():
 
 
 class _Connection:
-    async def connect(self): self.connected = True
-    async def close(self): self.closed = True
-    async def execute(self, query, *args): return query, args
-    async def fetch_one(self, query, *args): return {"query": query, "args": args}
-    async def fetch_all(self, query, *args): return [await self.fetch_one(query, *args)]
-    async def fetch_val(self, query, *args): return 1
-    async def begin(self): self.began = True
-    async def commit(self): self.committed = True
-    async def rollback(self): self.rolled_back = True
+    async def connect(self):
+        self.connected = True
+
+    async def close(self):
+        self.closed = True
+
+    async def execute(self, query, *args):
+        return query, args
+
+    async def fetch_one(self, query, *args):
+        return {"query": query, "args": args}
+
+    async def fetch_all(self, query, *args):
+        return [await self.fetch_one(query, *args)]
+
+    async def fetch_val(self, query, *args):
+        return 1
+
+    async def begin(self):
+        self.began = True
+
+    async def commit(self):
+        self.committed = True
+
+    async def rollback(self):
+        self.rolled_back = True
 
 
 @pytest.mark.asyncio
@@ -48,7 +65,9 @@ async def test_custom_adapter_delegates_connection_contract():
     assert await db.fetch_one("SELECT 1") == {"query": "SELECT 1", "args": ()}
     assert await db.fetch_all("SELECT 1") == [{"query": "SELECT 1", "args": ()}]
     assert await db.fetch_val("SELECT 1") == 1
-    await db.begin(); await db.commit(); await db.rollback()
+    await db.begin()
+    await db.commit()
+    await db.rollback()
     assert await db.ping()
     await db.disconnect()
 

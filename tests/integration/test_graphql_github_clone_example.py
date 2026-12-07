@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from examples.graphql_github_clone.app import app
+
 from flaxon.testing import TestClient
 
 
@@ -21,7 +22,7 @@ def test_github_clone_example_api_and_playgrounds():
     query = client.post(
         "/graphql",
         json_data={
-            "query": "{ viewer { login } repositories(search: \"flaxon\") { name stars owner { login } } }"
+            "query": '{ viewer { login } repositories(search: "flaxon") { name stars owner { login } } }'
         },
     )
     assert query.status_code == 200
@@ -31,7 +32,7 @@ def test_github_clone_example_api_and_playgrounds():
     mutation = client.post(
         "/graphql",
         json_data={
-            "query": "mutation { createRepository(name: \"demo\", description: \"Example\") { name stars } }"
+            "query": 'mutation { createRepository(name: "demo", description: "Example") { name stars } }'
         },
     )
     assert mutation.json()["data"]["createRepository"] == {"name": "demo", "stars": 0}

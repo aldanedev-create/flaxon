@@ -99,7 +99,7 @@ def _project_command_parser():
         "typecheck", help="Type-check TypeScript in Teloce components and templates (needs pytscheck)"
     )
     typecheck.add_argument(
-        "--no-templates", action="store_true", help="Check only <script lang=\"ts\"> blocks and .ts files"
+        "--no-templates", action="store_true", help='Check only <script lang="ts"> blocks and .ts files'
     )
     typecheck.add_argument("--json", action="store_true", help="Print findings as JSON")
     make = commands.add_parser("makemigrations", help="Generate Python migrations from models")
@@ -246,9 +246,16 @@ def _run_application_command(app, args):
             )
         app.debug = False
         integration.options.update({
-            "mode": "production", "production": True, "dev": False,
-            "minifier": "minifyjs", "bundler": "minifyjs", "minify": True, "bundle": True,
-            "source_maps": False, "hash_assets": True, "extract_css": True,
+            "mode": "production",
+            "production": True,
+            "dev": False,
+            "minifier": "minifyjs",
+            "bundler": "minifyjs",
+            "minify": True,
+            "bundle": True,
+            "source_maps": False,
+            "hash_assets": True,
+            "extract_css": True,
         })
         result = integration.build()
         if result.get("failed") or result.get("errors"):

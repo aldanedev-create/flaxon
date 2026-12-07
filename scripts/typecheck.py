@@ -24,6 +24,8 @@ CHECKED_MODULES = (
     "logging/context.py",
     "tasks/context.py",
     "dependency_injection/scope.py",
+    "admin/security.py",
+    "integrations/studio/__init__.py",
 )
 
 

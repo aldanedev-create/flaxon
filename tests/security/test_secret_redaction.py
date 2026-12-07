@@ -1,5 +1,3 @@
-import pytest
-
 from flaxon.debugging import redact
 from flaxon.debugging.redaction import Redactor
 

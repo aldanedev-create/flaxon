@@ -5,32 +5,44 @@ Route matching and registration benchmarks.
 
 import json
 import time
+from pathlib import Path
 from typing import Any
 
-from flaxon import Flaxon, Router
+from flaxon import Router
 
 
 def create_router_with_routes(count: int = 1000) -> Router:
     """Create a router with a specified number of routes."""
     router = Router()
 
-    for i in range(count):
-        @router.get(f"/users/{i}")
+    def user_handler(i: int):
         async def get_user():
             return {"id": i}
 
-        @router.post(f"/users/{i}/posts")
+        return get_user
+
+    def post_handler(i: int):
         async def create_post():
             return {"user_id": i}
 
-        @router.get(f"/products/{i}/reviews")
+        return create_post
+
+    def review_handler(i: int):
         async def get_reviews():
             return {"product_id": i}
 
+        return get_reviews
+
+    async def get_comments():
+        return {"ok": True}
+
+    for i in range(count):
+        router.get(f"/users/{i}")(user_handler(i))
+        router.post(f"/users/{i}/posts")(post_handler(i))
+        router.get(f"/products/{i}/reviews")(review_handler(i))
+
         if i % 10 == 0:
-            @router.get(f"/users/{i}/posts/{i}/comments")
-            async def get_comments():
-                return {"ok": True}
+            router.get(f"/users/{i}/posts/{i}/comments")(get_comments)
 
     return router
 
@@ -114,6 +126,7 @@ def benchmark_path_compilation() -> dict[str, Any]:
     compiled = []
     for path in paths * 100:
         from flaxon.routing.route import compile_path
+
         compiled.append(compile_path(path))
 
     elapsed = time.perf_counter() - start
@@ -128,13 +141,12 @@ def benchmark_path_compilation() -> dict[str, Any]:
 
 def run_benchmarks() -> list[dict[str, Any]]:
     """Run all routing benchmarks."""
-    results = [
+    return [
         benchmark_route_registration(),
         benchmark_route_matching(),
         benchmark_url_generation(),
         benchmark_path_compilation(),
     ]
-    return results
 
 
 def main() -> None:
@@ -153,10 +165,9 @@ def main() -> None:
                 print(f"  {key}: {value}")
 
     # Save results
-    import os
-    os.makedirs("benchmarks/results", exist_ok=True)
+    Path("benchmarks/results").mkdir(parents=True, exist_ok=True)
 
-    with open("benchmarks/results/routing_benchmark.json", "w") as f:
+    with Path("benchmarks/results/routing_benchmark.json").open("w") as f:
         json.dump(results, f, indent=2)
 
     print("\nResults saved to benchmarks/results/routing_benchmark.json")

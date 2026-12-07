@@ -1,5 +1,3 @@
-import pytest
-
 from flaxon import Flaxon
 from flaxon.jinax import Jinax
 from flaxon.testing import TestClient
@@ -14,9 +12,12 @@ def test_jinax_autoescape(tmp_path):
 
     @app.get("/")
     async def home(request):
-        return await request.render("test.html", {
-            "script": "<script>alert('XSS')</script>",
-        })
+        return await request.render(
+            "test.html",
+            {
+                "script": "<script>alert('XSS')</script>",
+            },
+        )
 
     client = TestClient(app)
     response = client.get("/")
@@ -27,17 +28,22 @@ def test_jinax_autoescape(tmp_path):
 
 def test_jinax_safe_filter(tmp_path):
     app = Flaxon("test-safe")
-    (tmp_path / "test_safe.html").write_text("{{ safe_html }}{{ safe_html | safe }}{{ unsafe_html }}", encoding="utf-8")
+    (tmp_path / "test_safe.html").write_text(
+        "{{ safe_html }}{{ safe_html | safe }}{{ unsafe_html }}", encoding="utf-8"
+    )
 
     jinax = Jinax(template_directory=tmp_path, auto_reload=True)
     app.use_templates(jinax)
 
     @app.get("/")
     async def home(request):
-        return await request.render("test_safe.html", {
-            "safe_html": "<strong>Safe HTML</strong>",
-            "unsafe_html": "<script>alert('XSS')</script>",
-        })
+        return await request.render(
+            "test_safe.html",
+            {
+                "safe_html": "<strong>Safe HTML</strong>",
+                "unsafe_html": "<script>alert('XSS')</script>",
+            },
+        )
 
     client = TestClient(app)
     response = client.get("/")
@@ -93,6 +99,7 @@ def test_xss_validation_schema():
     }
 
     import re
+
     sanitized_name = re.sub(r"<[^>]*>", "", data["name"])
 
     assert "<script>" not in sanitized_name

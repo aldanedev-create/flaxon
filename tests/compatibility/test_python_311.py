@@ -1,7 +1,5 @@
 import sys
 
-import pytest
-
 
 def test_python_version():
     assert sys.version_info >= (3, 11), "Python 3.11+ is required"
@@ -9,11 +7,13 @@ def test_python_version():
 
 def test_sys_path_compatibility():
     import sys
+
     assert isinstance(sys.path, list)
 
 
 def test_import_flaxon():
     import flaxon
+
     assert flaxon.__version__ is not None
 
 
@@ -28,9 +28,9 @@ def test_asyncio_running():
 
 
 def test_type_hints_compatibility():
-    from typing import Any, Dict, List, Optional, Union
+    from typing import Any
 
-    def test_func(data: Dict[str, Any]) -> List[Optional[str]]:
+    def test_func(data: dict[str, Any]) -> list[str | None]:
         return []
 
     assert callable(test_func)

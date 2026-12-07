@@ -2,8 +2,8 @@ import re
 from urllib.parse import urlencode
 
 import pytest
-
 from examples.school_portal.app import app as school_app
+
 from flaxon.testing import AsyncTestClient, TestClient
 
 
@@ -22,7 +22,11 @@ def test_school_portal_public_modules_and_cms() -> None:
     assert academics.status_code == 200
     assert "A curriculum with range" in academics.text
 
-    for path, marker in (("/students", "Student life"), ("/admissions", "Admissions"), ("/contact", "Contact Northstar")):
+    for path, marker in (
+        ("/students", "Student life"),
+        ("/admissions", "Admissions"),
+        ("/contact", "Contact Northstar"),
+    ):
         page = client.get(path)
         assert page.status_code == 200
         assert marker in page.text
@@ -77,16 +81,12 @@ async def test_school_portal_admin_cookie_survives_public_navigation() -> None:
 
     login = await client.post(
         "/admin/login",
-        content=urlencode(
-            {"username": "admin", "password": "School123!", "_csrf": csrf.group(1)}
-        ),
+        content=urlencode({"username": "admin", "password": "School123!", "_csrf": csrf.group(1)}),
         headers={"content-type": "application/x-www-form-urlencoded"},
     )
     assert login.status_code == 302
     sessions = school_app._flaxon_admin_dashboard.store.list("sessions")
-    session_id = max(
-        sessions.items(), key=lambda item: item[1].get("created_at", 0)
-    )[0]
+    session_id = max(sessions.items(), key=lambda item: item[1].get("created_at", 0))[0]
     session_cookie = f"session_id={session_id}"
 
     assert (await client.get("/", headers={"cookie": session_cookie})).status_code == 200

@@ -194,7 +194,7 @@ def check_test_client_kwargs() -> bool:
 
 def check_template_names() -> bool:
     """Return True when the CLI template names match the docs."""
-    from flaxon.cli.project_templates import template_names  # noqa: PLC0415 - lazy import keeps checks isolated
+    from flaxon.cli.project_templates import template_names  # noqa: PLC0415 - lazy import
 
     return set(template_names()) == {"basic", "api", "api-db", "web", "fullstack"}
 

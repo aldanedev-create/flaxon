@@ -148,9 +148,6 @@ def test_graphql_playgrounds_introspection_and_query_load():
     assert "GraphQL Playground" in introspection.text
     assert "Query" in (schema.get_types())
 
-    responses = [
-        client.post("/graphql", json_data={"query": "{ hello }"})
-        for _ in range(200)
-    ]
+    responses = [client.post("/graphql", json_data={"query": "{ hello }"}) for _ in range(200)]
     assert all(response.status_code == 200 for response in responses)
     assert all(response.json() == {"data": {"hello": "Hello World"}} for response in responses)

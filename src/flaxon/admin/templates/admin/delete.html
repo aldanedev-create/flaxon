@@ -58,7 +58,7 @@ Delete {{ verbose_name }}
 </div>
 </div>
 {% endblock %}
-{% block extra_scripts %}<script>
+{% block extra_scripts %}<script nonce="{{ csp_nonce() }}">
 const acknowledgement = document.getElementById('delete-acknowledge'); 
 const submit = document.getElementById('delete-submit');
  acknowledgement.addEventListener('change', () => { submit.disabled = !acknowledgement.checked; });

@@ -131,6 +131,7 @@ currently fails on existing typing debt. See [the audit](docs/quality-audit.md).
 from flaxon import Flaxon
 from flaxon.testing.client import AsyncTestClient
 
+
 async def test_route():
     app = Flaxon("test")
 

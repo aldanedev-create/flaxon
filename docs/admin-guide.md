@@ -2394,3 +2394,23 @@ backend remains authoritative: every mutation still requires the session and
 CSRF header, and each content type receives exact model capabilities. A
 publisher worker should run for scheduled releases; Redis locking is required
 when more than one worker can publish the same CMS.
+
+## Browser hardening
+
+Admin pages are served with a nonce-based Content-Security-Policy and related headers (Referrer-Policy,
+Permissions-Policy, Cross-Origin-Opener-Policy, and `Cache-Control: no-store` for HTML and JSON).
+
+```python
+AdminConfig(
+    security_headers=True,            # set False to manage headers yourself
+    content_security_policy=None,     # custom policy; "{nonce}" is replaced per request
+)
+```
+
+- Templates and extensions must not use inline event handlers (`onclick=`). Use `data-*` attributes and a
+  script served from `/static/` instead. Inline `<script>` and `<style>` blocks need
+  `nonce="{{ csp_nonce() }}"`.
+- The default policy allows `'unsafe-eval'` because the bundled Alpine.js evaluates expressions. Supply your
+  own policy if you replace it.
+- Logging out is `POST /admin/logout` with a CSRF token; a GET request does not end the session.
+

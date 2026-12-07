@@ -16,7 +16,7 @@
 </div>
 {% endblock %}
 {% block extra_scripts %}
-<script>
+<script nonce="{{ csp_nonce() }}">
 (() => {
   const panel = document.getElementById('user-create-panel'); const toggle = value => { panel.hidden = !value; if (value) panel.querySelector('input[name="username"]').focus(); };
   document.getElementById('open-user-form').addEventListener('click', () => toggle(true)); document.getElementById('close-user-form').addEventListener('click', () => toggle(false)); document.getElementById('cancel-user-form').addEventListener('click', () => toggle(false));

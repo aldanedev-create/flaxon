@@ -98,11 +98,14 @@ def test_expected_admin_overlap_never_warns_in_either_order(caplog, reverse):
     assert router.match("/admin/products", "GET").route.endpoint is model
 
 
-@pytest.mark.parametrize("paths", [
-    ("/users", "/users"),
-    ("/users/<id>", "/users/<name>"),
-    ("/users/<id>", "/users/<id>"),
-])
+@pytest.mark.parametrize(
+    "paths",
+    [
+        ("/users", "/users"),
+        ("/users/<id>", "/users/<name>"),
+        ("/users/<id>", "/users/<id>"),
+    ],
+)
 def test_ambiguous_routes_warn_and_keep_first_registration(caplog, paths):
     router = Router()
     caplog.set_level(logging.WARNING, logger="flaxon.routing.router")

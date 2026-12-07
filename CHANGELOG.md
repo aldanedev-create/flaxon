@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Admin UI hardening
+
+- Admin responses now carry a Content-Security-Policy with a per-request nonce, plus Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy and `Cache-Control: no-store` for HTML/JSON (HSTS over https). Configure with `AdminConfig(security_headers=..., content_security_policy=...)`.
+- Removed all inline event handlers and added nonces to inline scripts and styles so the policy can forbid inline injection. The policy still allows `'unsafe-eval'` for the bundled Alpine.js.
+- **Behaviour change:** logging out now requires `POST /admin/logout` with a CSRF token. `GET /admin/logout` redirects to the dashboard without ending the session.
+- Fixed bulk actions in the browser (a form field named `action` shadowed `form.action`) and the header search icon overlapping its placeholder.
+
 ### Data Studio integration
 
 - Added `flaxon.integrations.studio.mount_studio` and the `flaxon[studio]` extra: mounts tortoise-orm-studio behind the Admin session (superusers), read-only by default, bound to the app's own Tortoise context.

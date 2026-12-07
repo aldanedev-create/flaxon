@@ -10,15 +10,14 @@ from flaxon.files import FileStorage
 from flaxon.files.upload import UploadedFile
 from flaxon.security import (
     CSRF,
+    JWT,
     CSRFMiddleware,
     DistributedRateLimiter,
-    JWT,
-    RateLimitMiddleware,
     RateLimiter,
+    RateLimitMiddleware,
     Sanitizer,
 )
 from flaxon.testing import AsyncTestClient, TestClient
-
 
 pytestmark = pytest.mark.security
 

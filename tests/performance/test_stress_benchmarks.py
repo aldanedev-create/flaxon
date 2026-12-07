@@ -13,7 +13,6 @@ from flaxon import Flaxon, Router
 from flaxon.http import JSONResponse
 from flaxon.testing import AsyncTestClient, TestClient
 
-
 pytestmark = pytest.mark.performance
 
 
@@ -29,8 +28,7 @@ def pressure_app():
     async def records():
         return {
             "items": [
-                {"id": index, "name": f"record-{index}", "active": index % 2 == 0}
-                for index in range(250)
+                {"id": index, "name": f"record-{index}", "active": index % 2 == 0} for index in range(250)
             ],
             "total": 250,
         }
@@ -62,9 +60,7 @@ def test_large_json_response_benchmark(pressure_app, benchmark):
 
 
 def test_json_serialization_benchmark(benchmark):
-    payload = {
-        "items": [{"id": index, "values": list(range(10))} for index in range(1000)]
-    }
+    payload = {"items": [{"id": index, "values": list(range(10))} for index in range(1000)]}
 
     def serialize():
         response = JSONResponse(payload)
@@ -76,6 +72,7 @@ def test_json_serialization_benchmark(benchmark):
 def test_route_matching_pressure_benchmark(benchmark):
     router = Router()
     for index in range(500):
+
         @router.get(f"/api/items/{index}")
         async def item(request, item_id=index):
             return {"id": item_id}

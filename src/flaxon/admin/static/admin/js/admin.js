@@ -148,6 +148,49 @@
     });
 
     // ============================================================
+    // DELEGATED UI ACTIONS (no inline event handlers: the Admin CSP forbids them)
+    // ============================================================
+    function sameOrigin(value) {
+        try { return new URL(value, window.location.href).origin === window.location.origin; }
+        catch (_) { return false; }
+    }
+
+    document.addEventListener('change', function(e) {
+        const el = e.target;
+        if (!(el instanceof HTMLElement)) return;
+        if (el.matches('[data-auto-submit]') && el.form) el.form.submit();
+        if (el.matches('[data-nav-select]') && el.value && sameOrigin(el.value)) {
+            window.location.href = el.value;
+        }
+        if (el.matches('[data-action-select]') && el.form) {
+            el.form.setAttribute('action', (el.dataset.actionBase || '') + el.value);
+        }
+    });
+
+    document.addEventListener('submit', function(e) {
+        const form = e.target;
+        if (!(form instanceof HTMLFormElement) || !form.matches('[data-confirm-bulk]')) return;
+        const select = form.querySelector('select[name=action]');
+        const option = select && select.selectedOptions[0];
+        const message = (option && option.dataset.confirm) || 'Apply this action to the selected records?';
+        if (!window.confirm(message)) e.preventDefault();
+    });
+
+    document.addEventListener('click', function(e) {
+        const el = e.target instanceof Element ? e.target.closest('[data-reload]') : null;
+        if (el) window.location.reload();
+    });
+
+    // "error" does not bubble, so listen in the capture phase.
+    document.addEventListener('error', function(e) {
+        const img = e.target;
+        if (img instanceof HTMLImageElement && img.dataset.fallbackSrc !== undefined && !img.dataset.fallbackUsed) {
+            img.dataset.fallbackUsed = '1';
+            if (img.dataset.originalUrl) img.src = img.dataset.originalUrl;
+        }
+    }, true);
+
+    // ============================================================
     // INITIALIZATION
     // ============================================================
 })();

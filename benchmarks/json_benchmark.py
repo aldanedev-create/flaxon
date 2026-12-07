@@ -5,6 +5,7 @@ JSON serialization and deserialization benchmarks.
 
 import json
 import time
+from pathlib import Path
 from typing import Any
 
 from flaxon import Flaxon
@@ -25,10 +26,7 @@ def create_test_data(size: int = 100) -> dict[str, Any]:
                     "city": f"City {i % 10}",
                     "bio": "Lorem ipsum dolor sit amet" * 5,
                 },
-                "posts": [
-                    {"id": j, "title": f"Post {j}", "content": "Content" * 10}
-                    for j in range(5)
-                ],
+                "posts": [{"id": j, "title": f"Post {j}", "content": "Content" * 10} for j in range(5)],
             }
             for i in range(size)
         ],
@@ -88,7 +86,7 @@ def benchmark_response_conversion() -> dict[str, Any]:
     start = time.perf_counter()
 
     for _ in range(100):
-        response = Response.from_value(data)
+        Response.from_value(data)
 
     elapsed = time.perf_counter() - start
 
@@ -110,12 +108,7 @@ def benchmark_json_response_overhead() -> dict[str, Any]:
 
     @app.get("/medium")
     async def medium():
-        return {
-            "users": [
-                {"id": i, "name": f"User {i}", "email": f"user{i}@example.com"}
-                for i in range(50)
-            ]
-        }
+        return {"users": [{"id": i, "name": f"User {i}", "email": f"user{i}@example.com"} for i in range(50)]}
 
     @app.get("/large")
     async def large():
@@ -161,13 +154,12 @@ def benchmark_json_response_overhead() -> dict[str, Any]:
 
 def run_benchmarks() -> list[dict[str, Any]]:
     """Run all JSON benchmarks."""
-    results = [
+    return [
         benchmark_json_serialization(),
         benchmark_json_deserialization(),
         benchmark_response_conversion(),
         benchmark_json_response_overhead(),
     ]
-    return results
 
 
 def main() -> None:
@@ -185,10 +177,9 @@ def main() -> None:
             if key not in ["name", "time_seconds"]:
                 print(f"  {key}: {value}")
 
-    import os
-    os.makedirs("benchmarks/results", exist_ok=True)
+    Path("benchmarks/results").mkdir(parents=True, exist_ok=True)
 
-    with open("benchmarks/results/json_benchmark.json", "w") as f:
+    with Path("benchmarks/results/json_benchmark.json").open("w") as f:
         json.dump(results, f, indent=2)
 
     print("\nResults saved to benchmarks/results/json_benchmark.json")

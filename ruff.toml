@@ -58,7 +58,12 @@ ignore = [
 
 [lint.per-file-ignores]
 "__init__.py" = ["F401", "D", "I001"]
-"tests/**/*.py" = ["D", "PLR", "B", "S", "SIM", "TID"]
+# Tests import lazily on purpose (isolation, optional dependencies), so PLC0415 is not enforced there.
+# E501: tests embed multi-line Python scripts and long literals in strings that no formatter can wrap.
+"tests/**/*.py" = ["D", "PLR", "B", "S", "SIM", "TID", "PLC0415", "E501"]
+# Benchmarks are standalone scripts: no docstring/complexity/bandit/lazy-import rules, but bugbear stays on.
+# E501/RUF001: generated reports contain long prose and intentional typographic characters (en dash, x).
+"benchmarks/**/*.py" = ["D", "PLR", "S", "SIM", "TID", "PLC0415", "E501", "RUF001"]
 "examples/**/*.py" = ["D", "PLR", "B", "S", "SIM", "TID"]
 "conftest.py" = ["F401", "D"]
 

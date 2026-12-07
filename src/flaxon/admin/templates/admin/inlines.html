@@ -4,7 +4,7 @@
 <template data-inline-fields>{% for field in inline.fields %}<label>{{ field|replace('_', ' ')|title }}<input data-child-field="{{ field }}"></label>{% endfor %}<label>Delete <input type="checkbox" data-child-delete></label></template>
 <div data-inline-rows></div><button type="button" data-inline-add>Add {{ name|replace('_', ' ') }}</button>
 </section>{% endfor %}
-<script>
+<script nonce="{{ csp_nonce() }}">
 for (const editor of document.querySelectorAll('[data-inline-editor]')) {
   const hidden = editor.querySelector('[data-inline-value]');
   const rows = JSON.parse(hidden.value || '[]');

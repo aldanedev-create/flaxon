@@ -17,7 +17,7 @@
 </div>
 {% endblock %}
 {% block extra_scripts %}
-<script>
+<script nonce="{{ csp_nonce() }}">
 (() => {
   const csrf = '{{ dashboard.csrf_token() }}'; const api = '{{ dashboard.url_prefix }}'; const deviceList = document.getElementById('trusted-devices');
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));

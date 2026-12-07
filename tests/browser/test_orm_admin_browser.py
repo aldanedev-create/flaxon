@@ -6,6 +6,7 @@ import socket
 import subprocess
 import sys
 import time
+
 import httpx
 import pytest
 
@@ -28,7 +29,12 @@ admin.store.set("users", "browser_operator", record)
 admin.store.close()
 """
     result = subprocess.run(
-        [sys.executable, "-c", seed], cwd=root, env=environment, capture_output=True, text=True
+        [sys.executable, "-c", seed],
+        cwd=root,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     with socket.socket() as listener:
@@ -64,20 +70,26 @@ admin.store.close()
             page.goto(origin + "/admin/login", wait_until="domcontentloaded")
             page.locator('[name="username"]').fill("browser_operator")
             page.locator('[name="password"]').fill(password)
-            page.locator('form button:not([type="button"])').first.click(no_wait_after=True)
+            page.locator('form:not([action$="/logout"]) button:not([type="button"])').first.click(
+                no_wait_after=True
+            )
             page.wait_for_url(origin + "/admin/", wait_until="domcontentloaded")
             page.goto(origin + "/admin/project/add", wait_until="domcontentloaded")
             page.locator('[name="name"]').fill("Browser parent")
             page.locator("[data-inline-add]").click()
             page.locator('[data-child-field="title"]').fill("Browser child")
-            page.locator('form button:not([type="button"])').first.click(no_wait_after=True)
+            page.locator('form:not([action$="/logout"]) button:not([type="button"])').first.click(
+                no_wait_after=True
+            )
             page.wait_for_url(origin + "/admin/project", wait_until="domcontentloaded")
             page.goto(origin + "/admin/task/add", wait_until="domcontentloaded")
             page.locator('[name="title"]').fill("Browser task")
             page.locator("[data-related-search]").fill("Browser parent")
             page.wait_for_function("document.querySelector('[data-related-results]').options.length > 1")
             page.locator("[data-related-results]").select_option(index=1)
-            page.locator('form button:not([type="button"])').first.click(no_wait_after=True)
+            page.locator('form:not([action$="/logout"]) button:not([type="button"])').first.click(
+                no_wait_after=True
+            )
             page.wait_for_url(origin + "/admin/task", wait_until="domcontentloaded")
             assert "Browser task" in page.content()
             # More than 100 related records also gives many-to-many search.
@@ -86,7 +98,9 @@ admin.store.close()
             page.locator("[data-related-search]").fill("Browser parent")
             page.wait_for_function("document.querySelector('[data-related-results]').options.length > 0")
             page.locator("[data-related-results]").select_option(index=0)
-            page.locator('form button:not([type="button"])').first.click(no_wait_after=True)
+            page.locator('form:not([action$="/logout"]) button:not([type="button"])').first.click(
+                no_wait_after=True
+            )
             page.wait_for_url(origin + "/admin/team", wait_until="domcontentloaded")
             assert "Browser team" in page.content()
             assert not errors, errors

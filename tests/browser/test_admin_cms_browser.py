@@ -14,8 +14,8 @@ from flaxon.admin.cms import CMS, CMSField, ContentType
 
 @pytest.mark.asyncio
 async def test_admin_login_and_cms_create_in_browser(unused_tcp_port):
-    from playwright.async_api import async_playwright
     import uvicorn
+    from playwright.async_api import async_playwright
 
     app = Flaxon("browser-admin", debug=True)
     AdminDashboard(app, users=[{"username": "admin", "password": "Admin123!"}])
@@ -49,13 +49,20 @@ async def test_admin_login_and_cms_create_in_browser(unused_tcp_port):
             assert csrf
             await page.locator('input[name="username"]').fill("admin")
             await page.locator('input[name="password"]').fill("Admin123!")
-            await page.locator('form button').click()
-            await page.wait_for_url(f"http://127.0.0.1:{unused_tcp_port}/admin/", wait_until="commit", timeout=15000)
+            await page.locator("form button").click()
+            await page.wait_for_url(
+                f"http://127.0.0.1:{unused_tcp_port}/admin/", wait_until="commit", timeout=15000
+            )
             response = await page.goto(f"http://127.0.0.1:{unused_tcp_port}/admin/cms/")
             await page.wait_for_function("() => typeof Alpine !== 'undefined'")
             assert response and response.ok
             assert await page.evaluate("() => window.FLAXON_CMS_API_BASE === '/admin/cms/api'")
-            await page.get_by_label("CMS content navigation", exact=True).get_by_role("button", name="Posts", exact=True).click()
+            await (
+                page
+                .get_by_label("CMS content navigation", exact=True)
+                .get_by_role("button", name="Posts", exact=True)
+                .click()
+            )
             await page.get_by_text("Add Post", exact=False).click()
             await page.locator('input[x-model="formData[f.name]"]').first.fill("Browser-created post")
             await page.get_by_text("Save", exact=True).click()

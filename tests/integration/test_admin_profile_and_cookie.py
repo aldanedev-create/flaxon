@@ -12,19 +12,29 @@ def test_admin_remember_cookie_and_profile_workspace(tmp_path):
     dashboard = AdminDashboard(
         app,
         storage_path=str(tmp_path / "admin.sqlite3"),
-        users=[{"username": "admin", "password": "Admin123!", "email": "admin@example.com", "roles": ["administrator"]}],
+        users=[
+            {
+                "username": "admin",
+                "password": "Admin123!",
+                "email": "admin@example.com",
+                "roles": ["administrator"],
+            }
+        ],
     )
     client = TestClient(app)
     csrf = dashboard.csrf_token()
     login = client.post(
         "/admin/login",
-        content="_csrf={}&username=admin&password=Admin123%21&remember=1".format(csrf),
+        content=f"_csrf={csrf}&username=admin&password=Admin123%21&remember=1",
         headers={"content-type": "application/x-www-form-urlencoded"},
     )
     assert login.status_code == 302
     sessions = dashboard.store.list("sessions")
     assert len(sessions) == 1
-    assert sessions[next(iter(sessions))]["expires_at"] - sessions[next(iter(sessions))]["created_at"] == 30 * 86400
+    assert (
+        sessions[next(iter(sessions))]["expires_at"] - sessions[next(iter(sessions))]["created_at"]
+        == 30 * 86400
+    )
     assert "set-cookie" in login.headers
 
     token = asyncio.run(dashboard.auth.login("admin", "Admin123!"))

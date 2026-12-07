@@ -5,6 +5,7 @@ Middleware performance benchmarks.
 
 import json
 import time
+from pathlib import Path
 from typing import Any
 
 from flaxon import Flaxon
@@ -17,7 +18,8 @@ def create_app_with_middleware(count: int = 5) -> Flaxon:
     """Create an app with a specified number of middleware."""
     app = Flaxon("test-mw")
 
-    for i in range(count):
+    for _i in range(count):
+
         class CustomMiddleware:
             def __init__(self, app):
                 self.app = app
@@ -185,7 +187,7 @@ def benchmark_middleware_stack_with_count() -> dict[str, Any]:
 
 def run_benchmarks() -> list[dict[str, Any]]:
     """Run all middleware benchmarks."""
-    results = [
+    return [
         benchmark_no_middleware(),
         benchmark_request_id_middleware(),
         benchmark_security_headers_middleware(),
@@ -193,7 +195,6 @@ def run_benchmarks() -> list[dict[str, Any]]:
         benchmark_multiple_middleware(),
         benchmark_middleware_stack_with_count(),
     ]
-    return results
 
 
 def main() -> None:
@@ -214,10 +215,9 @@ def main() -> None:
             print(f"  Time: {result['time_seconds']}s")
             print(f"  RPS: {result.get('rps', 0)}")
 
-    import os
-    os.makedirs("benchmarks/results", exist_ok=True)
+    Path("benchmarks/results").mkdir(parents=True, exist_ok=True)
 
-    with open("benchmarks/results/middleware_benchmark.json", "w") as f:
+    with Path("benchmarks/results/middleware_benchmark.json").open("w") as f:
         json.dump(results, f, indent=2)
 
     print("\nResults saved to benchmarks/results/middleware_benchmark.json")

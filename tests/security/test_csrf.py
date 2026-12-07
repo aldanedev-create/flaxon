@@ -1,7 +1,4 @@
-import pytest
-
 from flaxon import Flaxon
-from flaxon.http import Request
 from flaxon.security import CSRF, CSRFMiddleware
 from flaxon.testing import TestClient
 
@@ -69,7 +66,7 @@ def test_csrf_middleware_post_without_token():
 
     @app.post("/submit")
     async def submit(request):
-        data = await request.json()
+        await request.json()
         return {"ok": True}
 
     client = TestClient(app)

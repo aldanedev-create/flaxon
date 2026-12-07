@@ -38,11 +38,14 @@ def test_new_does_not_import_project_commands(tmp_path, monkeypatch):
 
 def test_commands_are_discovered_once(monkeypatch):
     from flaxon.cli.discovery import CommandDiscovery
+
     original = CommandDiscovery.discover
     calls = []
+
     def discover(self, **options):
         calls.append(options)
         return original(self, **options)
+
     monkeypatch.setattr(CommandDiscovery, "discover", discover)
     monkeypatch.setattr(sys, "argv", ["flaxon", "version"])
     assert main() == 0
@@ -51,18 +54,24 @@ def test_commands_are_discovered_once(monkeypatch):
 
 def test_environment_timeout_terminates_process(monkeypatch, tmp_path):
     import subprocess
+
     from flaxon.cli.commands.new import NewCommand
     from flaxon.cli.console import Console
+
     class Process:
         stopped = False
+
         def wait(self, timeout=None):
             if not self.stopped:
                 raise subprocess.TimeoutExpired("venv", timeout)
             return 0
+
         def poll(self):
             return 0 if self.stopped else None
+
         def terminate(self):
             self.stopped = True
+
     process = Process()
     monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: process)
     clock = iter([0, 0, 121])

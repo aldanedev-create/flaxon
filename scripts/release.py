@@ -6,6 +6,7 @@ This script handles the release process including version updates,
 changelog generation, and PyPI publishing.
 """
 
+import argparse
 import re
 import subprocess
 import sys
@@ -54,24 +55,25 @@ def update_changelog(version: str) -> None:
     if match is None:
         raise ValueError("CHANGELOG.md must contain an Unreleased section")
     entry = f"## [Unreleased]\n\n## [{version}] - {today}\n\n{match.group(1)}"
-    changelog.write_text(content[:match.start()] + entry + content[match.end():])
+    changelog.write_text(content[: match.start()] + entry + content[match.end() :])
     print(f"Updated changelog with version {version}")
 
 
 def commit_release(version: str) -> None:
     """The release tag must point at the new version and changelog."""
     subprocess.run(["git", "add", "src/flaxon/version.py", "CHANGELOG.md"], check=True)
-    subprocess.run(["git", "commit", "-m", f"Release {version}"], check=True)
+    subprocess.run(["git", "commit", "-m", f"Release {version}"], check=True)  # noqa: S603 - fixed argument list, no shell
 
 
 def create_git_tag(version: str) -> None:
     """Create a git tag for the release."""
     tag = f"v{version}"
 
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - fixed argument list, no shell
         ["git", "tag", "-a", tag, "-m", f"Release {version}"],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     if result.returncode != 0:
@@ -85,10 +87,11 @@ def push_git_tag(version: str) -> None:
     """Push the git tag to remote."""
     tag = f"v{version}"
 
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - fixed argument list, no shell
         ["git", "push", "origin", tag],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     if result.returncode != 0:
@@ -100,8 +103,15 @@ def push_git_tag(version: str) -> None:
 
 def distribution_files() -> list[str]:
     """Resolve artifact paths without requiring shell wildcard expansion."""
-    files = sorted(str(path) for path in Path("dist").iterdir()
-                   if path.is_file() and (path.name.endswith(".whl") or path.name.endswith(".tar.gz"))) if Path("dist").is_dir() else []
+    files = (
+        sorted(
+            str(path)
+            for path in Path("dist").iterdir()
+            if path.is_file() and (path.name.endswith(".whl") or path.name.endswith(".tar.gz"))
+        )
+        if Path("dist").is_dir()
+        else []
+    )
     if not files:
         raise FileNotFoundError("Build wheel and source distributions first")
     return files
@@ -111,10 +121,11 @@ def publish_to_pypi() -> None:
     """Publish the package to PyPI."""
     print("Publishing to PyPI...")
 
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - fixed argument list, no shell
         [sys.executable, "-m", "twine", "upload", *distribution_files()],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     if result.returncode != 0:
@@ -128,7 +139,7 @@ def publish_to_testpypi() -> None:
     """Publish the package to TestPyPI."""
     print("Publishing to TestPyPI...")
 
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603 - fixed argument list, no shell
         [
             sys.executable,
             "-m",
@@ -140,6 +151,7 @@ def publish_to_testpypi() -> None:
         ],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     if result.returncode != 0:
@@ -149,10 +161,8 @@ def publish_to_testpypi() -> None:
     print("Published to TestPyPI successfully.")
 
 
-def main() -> None:
+def main() -> None:  # noqa: C901, PLR0912 - linear CLI dispatch, one branch per release step
     """Main entry point."""
-    import argparse
-
     parser = argparse.ArgumentParser(description="Release Flaxon")
     parser.add_argument(
         "version",

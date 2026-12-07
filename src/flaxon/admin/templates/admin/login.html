@@ -17,7 +17,7 @@
     </section>
     <section class="login-form-panel">
       <div class="login-heading"><div><p class="login-kicker login-kicker-blue">Welcome back</p><h2>Sign in to continue</h2></div>
-      <button type="button" onclick="toggleLoginTheme()" class="theme-button" title="Toggle light and dark theme" aria-label="Toggle light and dark theme" aria-pressed="false"><span id="theme-icon" class="theme-icon" aria-hidden="true">&#9790;</span><span class="theme-button-text">Theme</span></button></div>
+      <button type="button" data-theme-toggle class="theme-button" title="Toggle light and dark theme" aria-label="Toggle light and dark theme" aria-pressed="false"><span id="theme-icon" class="theme-icon" aria-hidden="true">&#9790;</span><span class="theme-button-text">Theme</span></button></div>
       {% if error %}<div role="alert" class="login-alert">{{ error }}</div>{% endif %}
       <form method="post" class="login-form">
         <input type="hidden" name="_csrf" value="{{ csrf_token }}">
@@ -30,7 +30,7 @@
       <a href="{{ reset_url }}" class="login-recovery">Forgot your password?</a>
     </section>
   </main>
-  <script>
+  <script nonce="{{ csp_nonce() }}">
     function applyLoginTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
       document.documentElement.classList.toggle('light', !dark);
@@ -51,6 +51,7 @@
     let savedTheme = null;
     try { savedTheme = localStorage.getItem('admin-dark-mode'); } catch (_) {}
     applyLoginTheme(savedTheme !== 'false');
+    document.querySelector('[data-theme-toggle]').addEventListener('click', toggleLoginTheme);
   </script>
 </body>
 </html>
