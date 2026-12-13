@@ -29,6 +29,10 @@
 
 ---
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/aldanedev-create/flaxon/main/assets/readme/flaxon-demo.gif" alt="Flaxon demo: a backend-only API with interactive docs, then a full-stack app with Teloce, the Admin dashboard and Data Studio" width="820">
+</p>
+
 Flaxon is an async-first Python full-stack framework with built-in Admin, CMS, authentication, database tools, WebSockets, and a modular application system. Build interactive applications with **Teloce**, complete server-rendered applications with **Jinax**, or combine both.
 
 You do not have to start with the full stack. Begin with a single-file JSON API and interactive docs, or generate a complete application. It is the same framework either way, so you never have to rewrite to grow.
