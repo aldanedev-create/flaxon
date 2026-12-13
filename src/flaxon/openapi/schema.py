@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 
@@ -147,7 +148,7 @@ class SchemaBuilder:
         """Build an OpenAPI schema from a Flaxon validation field."""
         schema = Schema()
         field_type = type(field).__name__.lower()
-        configure = {
+        configure: Callable[[Any, Any], Any] | None = {
             "strfield": SchemaBuilder._string_field,
             "intfield": SchemaBuilder._integer_field,
             "floatfield": SchemaBuilder._number_field,

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import html
 import re
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_module
 
@@ -34,16 +34,19 @@ class Sanitizer:
                 r"</?\s*(script|style|iframe|object|embed)\b[^>]*>", "", str(value), flags=re.IGNORECASE
             )
             try:
-                return nh3.clean(
-                    str(value),
-                    tags=set(tags),
-                    attributes=allowed_attributes,
-                    url_schemes={"http", "https", "mailto"},
+                return cast(
+                    "str",
+                    nh3.clean(
+                        str(value),
+                        tags=set(tags),
+                        attributes=allowed_attributes,
+                        url_schemes={"http", "https", "mailto"},
+                    ),
                 )
             except TypeError:
                 # Older nh3 releases expose the same sanitizer with a
                 # narrower keyword signature. Keep the allowlist explicit.
-                return nh3.clean(str(value), tags=set(tags), attributes=allowed_attributes)
+                return cast("str", nh3.clean(str(value), tags=set(tags), attributes=allowed_attributes))
 
         def clean_tag(match: re.Match[str]) -> str:
             closing, name, raw_attrs = match.group(1), match.group(2).lower(), match.group(3) or ""

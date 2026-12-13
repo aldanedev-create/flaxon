@@ -109,7 +109,7 @@ class Examples:
     @staticmethod
     def get_example(name: str) -> dict[str, Any] | None:
         """Return the example."""
-        examples = {
+        examples: dict[str, Any] = {
             "user_create": Examples.user_create(),
             "user_response": Examples.user_response(),
             "users_response": Examples.users_response(),

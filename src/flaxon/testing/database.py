@@ -14,7 +14,7 @@ class DatabaseTestMixin:
 
     def __init__(self, db_manager: Any | None = None) -> None:
         self.db_manager = db_manager
-        self._test_db_file: tempfile._TemporaryFileWrapper | None = None
+        self._test_db_file: tempfile._TemporaryFileWrapper[Any] | None = None
 
     async def setup_database(self) -> None:
         """Perform the setup database operation for database test mixin."""
@@ -24,6 +24,7 @@ class DatabaseTestMixin:
             os.environ["FLAXON_DATABASE_URL"] = f"sqlite:///{self._test_db_file.name}"
 
             if hasattr(self.db_manager, "initialize"):
+                assert self.db_manager is not None
                 await self.db_manager.initialize()
 
     async def teardown_database(self) -> None:

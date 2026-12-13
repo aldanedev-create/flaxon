@@ -17,7 +17,7 @@ from flaxon.config import Settings, management_mode
 TORTOISE_ORM: dict[str, Any] = {}
 
 
-def load_application(application: str):
+def load_application(application: str) -> Any:
     """Load the application."""
     module_name, attribute = application.split(":", 1)
     token = management_mode.set(True)
@@ -30,7 +30,7 @@ def load_application(application: str):
     return app
 
 
-def admin_store(settings):
+def admin_store(settings: Any) -> Any:
     """Perform the admin store operation for this subsystem."""
     if getattr(settings, "ADMIN_STORE_BACKEND", "sqlite") == "orm":
         ormadmin_store_type = import_attribute("flaxon.db.admin_store", "ORMAdminStore")
@@ -43,7 +43,7 @@ def admin_store(settings):
     return admin_store_type(str(path))
 
 
-def setup_admin(settings, username=None):
+def setup_admin(settings: Any, username: Any = None) -> None:
     """Perform the setup admin operation for this subsystem."""
     admin_auth_type = import_attribute("flaxon.admin.services", "AdminAuth")
 
@@ -77,7 +77,7 @@ def setup_admin(settings, username=None):
         "permissions": ["admin.superuser"],
     })
 
-    def create(existing):
+    def create(existing: Any) -> None:
         if existing:
             raise ValueError("That administrator already exists")
         existing.update(record)
@@ -86,7 +86,7 @@ def setup_admin(settings, username=None):
     print(f"Administrator '{username}' created. Sign in at /admin/login.")
 
 
-def _project_command_parser():
+def _project_command_parser() -> Any:
     parser = argparse.ArgumentParser(description="Manage your Flaxon project")
     commands = parser.add_subparsers(dest="command", required=True)
     copy_store = commands.add_parser(
@@ -124,7 +124,7 @@ def _project_command_parser():
     return parser
 
 
-def _orm_command_arguments(args):
+def _orm_command_arguments(args: Any) -> Any:
     cli = ["-c", "flaxon.management.TORTOISE_ORM"]
     if args.command == "makemigrations":
         cli += ["makemigrations", *args.labels]
@@ -145,7 +145,7 @@ def _orm_command_arguments(args):
     return cli
 
 
-def _prepare_project_root(project_root):
+def _prepare_project_root(project_root: Any) -> None:
     if project_root is not None:
         root = Path(project_root).resolve()
         os.chdir(root)
@@ -153,7 +153,9 @@ def _prepare_project_root(project_root):
             sys.path.insert(0, str(root))
 
 
-def execute(argv=None, *, settings="settings", application="app:app", project_root=None):
+def execute(
+    argv: Any = None, *, settings: str = "settings", application: str = "app:app", project_root: Any = None
+) -> Any:
     """Run project commands; the generated management.py only calls this function."""
     _prepare_project_root(project_root)
     parser = _project_command_parser()
@@ -207,7 +209,7 @@ def execute(argv=None, *, settings="settings", application="app:app", project_ro
         parser.exit(1, f"Error: {error}\n")
 
 
-def _typecheck(app, args):
+def _typecheck(app: Any, args: Any) -> Any:
     """Type-check every registered Teloce UI source (application and module folders) with pytscheck."""
     integration = getattr(app, "teloce", None)
     if integration is None:
@@ -235,7 +237,7 @@ def _typecheck(app, args):
     return command(options)
 
 
-def _run_application_command(app, args):
+def _run_application_command(app: Any, args: Any) -> Any:
     """Dispatch asset and ORM commands without running application startup hooks."""
     if args.command == "build":
         integration = getattr(app, "teloce", None)
@@ -269,7 +271,7 @@ def _run_application_command(app, args):
     if args.command == "check":
         tortoise_context_type = import_attribute("tortoise.context", "TortoiseContext")
 
-        async def check():
+        async def check() -> None:
             async with tortoise_context_type() as context:
                 await context.init(config=TORTOISE_ORM, init_connections=False)
 

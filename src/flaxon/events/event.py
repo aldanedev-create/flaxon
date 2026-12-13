@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any
+from typing import Any, cast
 
 
 @dataclass
@@ -18,7 +18,7 @@ class Event:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        if self.metadata is None:
+        if cast("dict[str, Any] | None", self.metadata) is None:  # callers may pass metadata=None explicitly
             self.metadata = {}
 
     def to_dict(self) -> dict[str, Any]:

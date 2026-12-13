@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import builtins
 import hashlib
 import hmac
 import json
@@ -10,7 +11,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from inspect import isawaitable
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 from flaxon._imports import import_attribute, import_module
@@ -73,8 +74,9 @@ class AdminAuth:
         for raw in users or []:
             self.add_user(raw)
         self._login_failures: dict[str, list[float]] = {}
-        self._reset_tokens: dict[str, tuple[str, float]] = {}
-        self._verification_tokens: dict[str, tuple[str, float]] = {}
+        # Entries are dicts; legacy persisted data may still hold (username, expires_at) pairs.
+        self._reset_tokens: dict[str, Any] = {}
+        self._verification_tokens: dict[str, Any] = {}
         self._trusted_devices: dict[str, list[dict[str, Any]]] = {}
         self.store = store
         self.session_idle_timeout = session_idle_timeout
@@ -260,8 +262,11 @@ class AdminAuth:
         secret = record.get("mfa_pending_secret") if record else None
         if not secret or not self.verify_otp(secret, code):
             return False
+        assert record is not None
         record["mfa_secret"] = secret
+        assert record is not None
         record["mfa_recovery_codes"] = record.pop("mfa_pending_recovery_codes", [])
+        assert record is not None
         record.pop("mfa_pending_secret", None)
         return True
 
@@ -367,7 +372,7 @@ class AdminAuth:
         """Return whether a user has a capability through the provider."""
         if not user:
             return False
-        result = self.permission_provider.has_permission(user, permission, resource)
+        result: Any = self.permission_provider.has_permission(user, permission, resource)
         # Async providers are enforced by ``has_permission_async`` at request
         # boundaries. A coroutine must never be treated as truthy by a sync
         # template/helper call.
@@ -382,7 +387,7 @@ class AdminAuth:
         """Evaluate sync or async authorization providers consistently."""
         if not user:
             return False
-        result = self.permission_provider.has_permission(user, permission, resource)
+        result: Any = self.permission_provider.has_permission(user, permission, resource)
         return bool(await result) if isawaitable(result) else bool(result)
 
     def authorize(self, user: User, permission: str, resource: Any = None) -> None:
@@ -404,16 +409,19 @@ class AdminAuth:
         user = await self.backend.authenticate(request)
         if user is None:
             raise Unauthorized("Authentication required")
-        record = self.users.get(user.username)
+        username = user.username or ""
+        record = self.users.get(username)
         if record is None or record.get("active", True) is False or str(record["id"]) != str(user.id):
             raise Unauthorized("Authentication required")
         if user.metadata.get("_admin_session_version", 0) != record.get("session_version", 0):
             raise Unauthorized("Authentication required")
         # Sessions contain a snapshot; account removal and permission changes
         # must take effect at the next protected request.
-        user = self.user(user.username)
-        request.user = user
-        return user
+        refreshed = self.user(username)
+        if refreshed is None:
+            raise Unauthorized("Authentication required")
+        request.user = refreshed
+        return refreshed
 
     async def logout(self, request: Request) -> None:
         """End the current authenticated session."""
@@ -593,7 +601,7 @@ class AdminStore:
             )
         return operation_id
 
-    def list_operations(self, limit: int = 100) -> list[dict[str, Any]]:
+    def list_operations(self, limit: int = 100) -> builtins.list[dict[str, Any]]:
         """List the operations."""
         with self._connect() as db:
             rows = db.execute(
@@ -718,7 +726,7 @@ class PostgreSQLAdminStore:
         )
         return operation_id
 
-    def list_operations(self, limit: int = 100) -> list[dict[str, Any]]:
+    def list_operations(self, limit: int = 100) -> builtins.list[dict[str, Any]]:
         """List the operations."""
         db = self._connect()
         rows = db.execute(
@@ -734,7 +742,7 @@ class PostgreSQLAdminStore:
         """Perform the prune operations operation for postgre sqladmin store."""
         db = self._connect()
         result = db.execute("DELETE FROM flaxon_admin_operations WHERE created_at < %s", (before,))
-        return result.rowcount
+        return cast("int", result.rowcount)
 
 
 class AdminStoreSessionBackend:
@@ -816,7 +824,7 @@ class AdminRateLimit:
         self.redis_protocol = redis_protocol
         self.redis_max_connections = redis_max_connections
         self._redis = None
-        self._distributed = None
+        self._distributed: Any = None
 
     async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
         """Handle the supplied call using this object's configured behavior."""

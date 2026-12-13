@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_module
 
@@ -13,7 +13,7 @@ from .encoder import Encoder
 from .types import SerializationError
 
 
-def _get_msgpack():
+def _get_msgpack() -> Any:
     """Lazy import for optional msgpack dependency."""
     try:
         return import_module("msgpack")
@@ -32,7 +32,7 @@ class MsgPackEncoder(Encoder):
         """Encode data into MessagePack bytes."""
         msgpack = _get_msgpack()
         try:
-            return msgpack.packb(data, default=self._default, **self.kwargs)
+            return cast("bytes", msgpack.packb(data, default=self._default, **self.kwargs))
         except Exception as exc:
             raise SerializationError(f"Failed to encode MessagePack: {exc}") from exc
 

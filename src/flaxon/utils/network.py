@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import ipaddress
 import re
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urljoin, urlparse
 
 
@@ -10,12 +10,12 @@ def get_client_ip(scope: dict[str, Any]) -> str | None:
     """Get the client IP address from the scope."""
     client = scope.get("client")
     if client:
-        return client[0]
+        return cast("str | None", client[0])
 
     headers = scope.get("headers", [])
     for key, value in headers:
         if key.lower() == b"x-forwarded-for":
-            return value.decode("latin-1").split(",")[0].strip()
+            return cast("str | None", value.decode("latin-1").split(",")[0].strip())
 
     return None
 
@@ -25,7 +25,7 @@ def get_host(scope: dict[str, Any]) -> str | None:
     headers = scope.get("headers", [])
     for key, value in headers:
         if key.lower() == b"host":
-            return value.decode("latin-1")
+            return cast("str | None", value.decode("latin-1"))
 
     return None
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import time
-from typing import Any
+from typing import Any, cast
 
 from .manager import DatabaseManager
 
@@ -25,8 +25,8 @@ class DatabaseHealthCheck:
                 "name": self.name,
                 "status": "healthy",
                 "latency_ms": round(latency, 2),
-                "pool_size": self.db.pool_size,
-                "available": self.db.available_connections,
+                "pool_size": getattr(self.db, "pool_size", None),
+                "available": getattr(self.db, "available_connections", None),
             }
         except Exception as exc:
             return {
@@ -38,7 +38,7 @@ class DatabaseHealthCheck:
     async def is_healthy(self) -> bool:
         """Return whether healthy holds for the current value."""
         result = await self.check()
-        return result["status"] == "healthy"
+        return cast("bool", result["status"] == "healthy")
 
 
 class HealthRegistry:
@@ -73,8 +73,8 @@ class HealthRegistry:
             return None
 
         if hasattr(check, "check"):
-            return await check.check()
-        return await check()
+            return cast("dict[str, Any] | None", await check.check())
+        return cast("dict[str, Any] | None", await check())
 
     async def overall_status(self) -> dict[str, Any]:
         """Perform the overall status operation for health registry."""

@@ -45,7 +45,7 @@ class HealthCheckResult:
 class HealthCheck:
     """Health check implementation for the health subsystem."""
 
-    def __init__(self, name: str, check_func: Callable, timeout: float = 5.0) -> None:
+    def __init__(self, name: str, check_func: Callable[..., Any], timeout: float = 5.0) -> None:
         self.name = name
         self.check_func = check_func
         self.timeout = timeout

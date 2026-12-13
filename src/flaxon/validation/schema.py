@@ -61,8 +61,10 @@ class Schema(metaclass=SchemaMeta):
             if hasattr(field, "serialize"):
                 result[name] = field.serialize(value)
             elif hasattr(value, "to_dict"):
+                assert value is not None
                 result[name] = value.to_dict()
             elif hasattr(value, "isoformat"):
+                assert value is not None
                 result[name] = value.isoformat()
             else:
                 result[name] = value

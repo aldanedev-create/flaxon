@@ -3,6 +3,8 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from flaxon._attrs import tag
+
 from .event import Event
 from .listener import Listener
 
@@ -14,7 +16,7 @@ class EventSubscriber:
         self.name = name or self.__class__.__name__
         self._listeners: dict[str, list[Listener]] = {}
 
-    def subscribe(self, event_name: str, callback: Callable, priority: int = 0) -> None:
+    def subscribe(self, event_name: str, callback: Callable[..., Any], priority: int = 0) -> None:
         """Register a subscription for the supplied event or operation."""
         if event_name not in self._listeners:
             self._listeners[event_name] = []
@@ -37,13 +39,13 @@ class EventSubscriber:
         self._listeners.clear()
 
 
-def subscriber(name: str | None = None) -> Callable:
+def subscriber(name: str | None = None) -> Callable[..., Any]:
     """Perform the subscriber operation for this subsystem."""
 
     def decorator(cls: type) -> type:
         """Perform the decorator operation for this subsystem."""
         if not hasattr(cls, "get_subscribed_events"):
-            cls.get_subscribed_events = lambda self: list(self._listeners.keys())
+            tag(cls, get_subscribed_events=lambda self: list(self._listeners.keys()))
         return cls
 
     return decorator

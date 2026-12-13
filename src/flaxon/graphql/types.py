@@ -100,9 +100,9 @@ class Scalar:
     def __init__(self, name: str, description: str | None = None) -> None:
         self.name = name
         self.description = description
-        self._serialize = None
-        self._parse_value = None
-        self._parse_literal = None
+        self._serialize: Any = None
+        self._parse_value: Any = None
+        self._parse_literal: Any = None
 
     def serialize(self, value: Any) -> Any:
         """Convert the supplied value into its serialized representation."""

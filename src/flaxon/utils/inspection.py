@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import inspect
-from typing import Any
+from typing import Any, cast
 
 
 def get_class(obj: Any) -> type:
     """Get the class of an object."""
-    return obj.__class__
+    return cast("type", obj.__class__)
 
 
 def get_methods(obj: Any, include_private: bool = False) -> list[str]:

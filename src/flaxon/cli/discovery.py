@@ -83,7 +83,7 @@ class CommandDiscovery:
         return commands
 
     def _discover_from_path(self, path: str) -> list[Command]:
-        commands = []
+        commands: list[Any] = []
         path_obj = Path(path)
 
         if not path_obj.exists():

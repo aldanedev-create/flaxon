@@ -57,7 +57,7 @@ def merge_dicts(*dicts: dict[K, V]) -> dict[K, V]:
 def get_path(data: dict[str, Any], path: str, default: Any = None) -> Any:
     """Get a value from a nested dictionary using a dot-separated path."""
     parts = path.split(".")
-    current = data
+    current: Any = data
 
     for part in parts:
         if not isinstance(current, dict):

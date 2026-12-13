@@ -170,7 +170,7 @@ class Parser:
         """Parse the selection."""
         if self.current_token.type == TokenType.SPREAD:
             self.advance()
-            if self.current_token.type == TokenType.NAME:
+            if self._at(TokenType.NAME):
                 if self.current_token.value == "on":
                     self.advance()
                     return self.parse_inline_fragment()
@@ -279,9 +279,9 @@ class Parser:
         while self.current_token.type == TokenType.AT:
             self.advance()
             name = self.parse_name()
-            arguments = []
+            arguments: list[Any] = []
 
-            if self.current_token.type == TokenType.LEFT_PAREN:
+            if self._at(TokenType.LEFT_PAREN):
                 self.expect_token(TokenType.LEFT_PAREN)
                 arguments = self.parse_arguments()
                 self.expect_token(TokenType.RIGHT_PAREN)
@@ -372,6 +372,10 @@ class Parser:
             )
 
         self.advance()
+
+    def _at(self, token_type: TokenType) -> bool:
+        """Return True when the current token has this type (a call, so narrowing resets after advance)."""
+        return bool(self.current_token.type == token_type)
 
     def advance(self) -> None:
         """Perform the advance operation for parser."""

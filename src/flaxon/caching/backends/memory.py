@@ -10,9 +10,9 @@ class MemoryBackend:
     """Store cache entries in this process with background expiration cleanup."""
 
     def __init__(self) -> None:
-        self._cache: dict[str, tuple[Any, float, float]] = {}
+        self._cache: dict[str, tuple[Any, float | None, float]] = {}
         self._lock = asyncio.Lock()
-        self._cleanup_task: asyncio.Task | None = None
+        self._cleanup_task: asyncio.Task[Any] | None = None
         self._running = False
 
     async def start(self) -> None:

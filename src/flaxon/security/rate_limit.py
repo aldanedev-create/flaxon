@@ -4,7 +4,7 @@ import asyncio
 import time
 from collections import defaultdict, deque
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 from flaxon.http import JSONResponse
 
@@ -149,7 +149,7 @@ class DistributedRateLimiter:
         results = await pipeline.execute()
 
         count = results[1]
-        return count < requests
+        return cast("bool", count < requests)
 
     async def get_remaining(self, key: str, requests: int = 60, window_seconds: int = 60) -> int:
         """Return the remaining."""
@@ -159,7 +159,7 @@ class DistributedRateLimiter:
 
         await self.redis.zremrangebyscore(full_key, 0, window_start)
         count = await self.redis.zcard(full_key)
-        return max(0, requests - count)
+        return cast("int", max(0, requests - count))
 
     async def get_retry_after(self, key: str, requests: int = 60, window_seconds: int = 60) -> int:
         """Return the retry after."""

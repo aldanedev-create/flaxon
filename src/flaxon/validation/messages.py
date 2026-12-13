@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 
 class ValidationMessages:
@@ -36,7 +36,7 @@ class ValidationMessages:
     def get(self, key: str, **kwargs: Any) -> str:
         """Retrieve the requested value using this object's configured behavior."""
         message = self.messages.get(key, self.messages["unknown"])
-        return message.format(**kwargs)
+        return cast("str", message.format(**kwargs))
 
     def set(self, key: str, message: str) -> None:
         """Store the supplied value under its key."""

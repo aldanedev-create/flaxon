@@ -10,7 +10,7 @@ import json
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlsplit
 
 from flaxon._imports import import_attribute
@@ -70,7 +70,7 @@ class Teloce:
         self.static_url = "/" + static_url.strip("/")
         self.entry = entry.replace("\\", "/").lstrip("/")
         self.title = title or app.name
-        if not isinstance(lang, str) or not lang.strip():
+        if not isinstance(cast("object", lang), str) or not lang.strip():
             raise ValueError("lang must be a nonempty document language")
         self.lang = lang
         self.head_tags: list[str] = []
@@ -96,7 +96,7 @@ class Teloce:
         self._building = False
         self._dev_revision = ""
         self._dev_lock = asyncio.Lock()
-        self._ssr_renderer = None
+        self._ssr_renderer: Any = None
         self.debugger = TeloceDebugger(self)
 
         self.register_source("app", ui_dir)
@@ -173,7 +173,7 @@ class Teloce:
             result = builder_type(build_options).build(self.project_root, self.build_dir)
             self._validate_plugin_build(result)
             if self._check_build_failure(result):
-                return result
+                return cast("dict[str, Any]", result)
 
             page_dirs: list[Path] = []
             route_overrides: dict[str, str] = {}
@@ -219,7 +219,7 @@ class Teloce:
                 (self.build_dir / "flaxon-debug.js").write_text(
                     client.read_text(encoding="utf-8"), encoding="utf-8"
                 )
-            return result
+            return cast("dict[str, Any]", result)
         finally:
             self._building = False
 
@@ -343,6 +343,7 @@ class Teloce:
         """Render a client shell or explicitly selected SSR page with public props."""
         if self.build_result is None:
             self.build()
+        assert self.build_result is not None
         if self.build_result.get("failed"):
             raise RuntimeError("Teloce compilation failed; inspect /__debug__ for component diagnostics")
         selected_entry = (entry or self.entry).replace("\\", "/").lstrip("/")
@@ -449,7 +450,7 @@ class Teloce:
             headers={"cache-control": "no-store" if self.app.debug else "no-cache"},
         )
 
-    def _check_build_failure(self, result):
+    def _check_build_failure(self, result: Any) -> Any:
         if not result.get("failed"):
             return False
         if self._development_build_failure(result):
@@ -457,20 +458,20 @@ class Teloce:
         details = "; ".join(f"{item.get('file')}: {item.get('error')}" for item in result.get("errors", []))
         raise RuntimeError(f"Teloce build failed: {details}")
 
-    def _development_build_failure(self, result):
+    def _development_build_failure(self, result: Any) -> Any:
         if not self.app.debug:
             return False
         self._record_build_errors(result)
         return True
 
-    def _source_roots(self):
+    def _source_roots(self) -> Any:
         missing = [str(source.directory) for source in self.sources if not source.directory.is_dir()]
         if missing:
             raise RuntimeError(f"Teloce UI directory does not exist: {missing[0]}")
 
         return [source.directory.relative_to(self.project_root).as_posix() for source in self.sources]
 
-    def _write_debug_client(self):
+    def _write_debug_client(self) -> None:
         if self.app.debug:
             client = Path(__file__).parent / "debugging" / "teloce-client.js"
             destination = self.build_dir / "flaxon-debug.js"

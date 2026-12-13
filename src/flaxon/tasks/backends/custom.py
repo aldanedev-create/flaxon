@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from flaxon.tasks.exceptions import TaskNotFoundError
 from flaxon.tasks.result import TaskResult
@@ -45,13 +45,13 @@ class CustomBackend:
         if hasattr(self.backend, "get_task"):
             result = self.backend.get_task(task_id)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("Task | None", await result)
+            return cast("Task | None", result)
         if hasattr(self.backend, "load_task"):
             result = self.backend.load_task(task_id)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("Task | None", await result)
+            return cast("Task | None", result)
         raise NotImplementedError("Backend does not support get_task")
 
     async def get_task_required(self, task_id: str) -> Task:
@@ -92,13 +92,13 @@ class CustomBackend:
         if hasattr(self.backend, "get_result"):
             result = self.backend.get_result(task_id)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("TaskResult | None", await result)
+            return cast("TaskResult | None", result)
         if hasattr(self.backend, "load_result"):
             result = self.backend.load_result(task_id)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("TaskResult | None", await result)
+            return cast("TaskResult | None", result)
         raise NotImplementedError("Backend does not support get_result")
 
     async def get_result_required(self, task_id: str) -> TaskResult:

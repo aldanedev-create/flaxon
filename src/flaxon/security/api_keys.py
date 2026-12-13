@@ -6,6 +6,7 @@ import secrets
 from collections.abc import Callable
 from typing import Any
 
+from flaxon._attrs import tag
 from flaxon.exceptions import Unauthorized
 from flaxon.security._request import endpoint_request
 
@@ -76,10 +77,10 @@ class APIKeyManager:
         return result
 
 
-def api_key_required(header_name: str = "x-api-key") -> Callable:
+def api_key_required(header_name: str = "x-api-key") -> Callable[..., Any]:
     """Handle the key required API operation."""
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(func)
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
             request = endpoint_request(args, kwargs)
@@ -99,7 +100,7 @@ def api_key_required(header_name: str = "x-api-key") -> Callable:
             if record is None:
                 raise Unauthorized("Invalid API key")
 
-            request.api_key_metadata = record.get("metadata", {})
+            tag(request, api_key_metadata=record.get("metadata", {}))
             result = func(*args, **kwargs)
             if hasattr(result, "__await__"):
                 return await result

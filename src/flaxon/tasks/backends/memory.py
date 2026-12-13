@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 from datetime import datetime
+from typing import Any
 
 from flaxon.tasks.exceptions import TaskNotFoundError
 from flaxon.tasks.result import TaskResult
@@ -16,7 +17,7 @@ class MemoryBackend:
         self._tasks: dict[str, Task] = {}
         self._results: dict[str, TaskResult] = {}
         self._lock = asyncio.Lock()
-        self._cleanup_task: asyncio.Task | None = None
+        self._cleanup_task: asyncio.Task[Any] | None = None
         self._running = False
 
     async def start(self) -> None:

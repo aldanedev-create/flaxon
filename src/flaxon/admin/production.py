@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import builtins
 import hashlib
 import hmac
 import json
@@ -17,7 +18,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from inspect import isawaitable
-from typing import Any
+from typing import Any, cast
 
 
 @dataclass
@@ -79,7 +80,7 @@ class DurableJobStore:
         history.append({"event": event, "at": time.time(), **details})
         del history[:-100]
 
-    def list(self, status: str | None = None) -> list[DurableJob]:
+    def list(self, status: str | None = None) -> builtins.list[DurableJob]:
         """Return the matching entries."""
         jobs = [DurableJob(**item) for item in (self.store.get(self.namespace, "jobs", {}) or {}).values()]
         return [job for job in jobs if status is None or job.status == status]
@@ -108,7 +109,7 @@ class DurableJobStore:
         def add(jobs: dict[str, Any]) -> dict[str, Any]:
             existing = jobs.get(job.id)
             if existing is not None:
-                return existing
+                return cast("dict[str, Any]", existing)
             raw = job.to_dict()
             self._event(raw, "enqueued", name=name)
             jobs[job.id] = raw
@@ -116,7 +117,7 @@ class DurableJobStore:
 
         return DurableJob(**self._mutate(add))
 
-    def claim_due(self, limit: int = 10) -> list[DurableJob]:
+    def claim_due(self, limit: int = 10) -> builtins.list[DurableJob]:
         """Perform the claim due operation for durable job store."""
         now = time.time()
 
@@ -190,11 +191,11 @@ class DurableJobStore:
                 updated_at=time.time(),
             )
             self._event(raw, "manual_retry")
-            return raw
+            return cast("dict[str, Any]", raw)
 
         return DurableJob(**self._mutate(retry))
 
-    def history(self, job_id: str | None = None) -> list[dict[str, Any]]:
+    def history(self, job_id: str | None = None) -> builtins.list[dict[str, Any]]:
         """Perform the history operation for durable job store."""
         jobs = self.list()
         events = [
@@ -257,7 +258,7 @@ class ImmutableAuditLog:
         """Perform the append operation for immutable audit log."""
         created: dict[str, Any] = {}
 
-        def append_entry(current: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        def append_entry(current: Any) -> list[dict[str, Any]]:
             entries = current if isinstance(current, list) else []
             anchors = self.store.get(self.namespace, "anchors", []) or []
             previous_hash = (
@@ -342,9 +343,13 @@ class NotificationService:
 
     def preferences(self, username: str) -> dict[str, bool]:
         """Perform the preferences operation for notification service."""
-        return (self.store.get(self.namespace, "preferences", {}) or {}).get(username, {})
+        return cast(
+            "dict[str, bool]", (self.store.get(self.namespace, "preferences", {}) or {}).get(username, {})
+        )
 
-    def list(self, username: str, *, unread_only: bool = False, limit: int = 20) -> list[dict[str, Any]]:
+    def list(
+        self, username: str, *, unread_only: bool = False, limit: int = 20
+    ) -> builtins.list[dict[str, Any]]:
         """Return the matching entries."""
         messages = [
             item
@@ -355,7 +360,9 @@ class NotificationService:
             messages = [item for item in messages if not item.get("read")]
         return list(reversed(messages[-max(1, min(limit, self.max_messages)) :]))
 
-    def mark_read(self, username: str, ids: list[str] | None = None, *, all_messages: bool = False) -> int:
+    def mark_read(
+        self, username: str, ids: builtins.list[str] | None = None, *, all_messages: bool = False
+    ) -> int:
         """Mark the read."""
         selected = {str(item) for item in (ids or [])}
         messages = self.store.get(self.namespace, "messages", []) or []

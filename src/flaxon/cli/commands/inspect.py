@@ -60,7 +60,7 @@ class InspectCommand(Command):
         return 0
 
     @staticmethod
-    def _print_summary(args, console, data):
+    def _print_summary(args: Any, console: Any, data: Any) -> None:
         console.info(f"Application: {data['name']}")
         console.info(f"Debug: {data['debug']}")
         if args.middleware and "middleware" in data:

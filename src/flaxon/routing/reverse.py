@@ -7,7 +7,7 @@ This module provides URL generation from route names and parameters.
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, cast
 
 from flaxon.exceptions import NotFound
 
@@ -77,7 +77,7 @@ class ReverseResolver:
                 if key in param_names:
                     path = self._replace_param(path, key, str(value))
 
-            return path
+            return cast("str", path)
 
         raise NotFound(f"Route '{name}' not found")
 

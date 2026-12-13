@@ -30,6 +30,7 @@ class SMTPAdapter:
         """Perform the send operation for smtpadapter."""
         msg = email.to_mime()
 
+        server: smtplib.SMTP
         if self.use_ssl:
             server = smtplib.SMTP_SSL(self.host, self.port, timeout=self.timeout)
         else:

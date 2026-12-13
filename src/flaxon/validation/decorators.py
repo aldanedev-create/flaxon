@@ -3,7 +3,7 @@ from __future__ import annotations
 import inspect
 from collections.abc import Callable
 from functools import wraps
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from .coercion import coerce
 from .schema import Schema
@@ -40,7 +40,7 @@ def validate(schema_class: type[Schema]) -> Callable[[F], F]:
                 return await func(*bound_args.args, **bound_args.kwargs)
             return func(*bound_args.args, **bound_args.kwargs)
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
@@ -74,7 +74,7 @@ def validate_body(schema_class: type[Schema]) -> Callable[[F], F]:
                 return await func(*bound_args.args, **bound_args.kwargs)
             return func(*bound_args.args, **bound_args.kwargs)
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
@@ -105,7 +105,7 @@ def validate_query(schema_class: type[Schema]) -> Callable[[F], F]:
                 return await func(*args, **kwargs)
             return func(*args, **kwargs)
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
@@ -136,12 +136,12 @@ def validate_params(schema_class: type[Schema]) -> Callable[[F], F]:
                 return await func(*args, **kwargs)
             return func(*args, **kwargs)
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
 
-def _coercion_types(signature, declared_types):
+def _coercion_types(signature: Any, declared_types: Any) -> Any:
     param_names = list(signature.parameters.keys())
     type_mapping = {}
 
@@ -184,7 +184,7 @@ def coerce_params(*types: type) -> Callable[[F], F]:
                 return await func(*bound_args.args, **bound_args.kwargs)
             return func(*bound_args.args, **bound_args.kwargs)
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
@@ -211,4 +211,4 @@ def revalidate(func: F) -> F:
 
         return result
 
-    return wrapper
+    return cast("F", wrapper)

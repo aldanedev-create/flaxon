@@ -37,7 +37,7 @@ class FlaxonJSONEncoder(json.JSONEncoder):
         Raises:
             TypeError: If the value cannot be encoded.
         """
-        if is_dataclass(value):
+        if is_dataclass(value) and not isinstance(value, type):
             return asdict(value)
 
         if isinstance(value, (datetime, date)):

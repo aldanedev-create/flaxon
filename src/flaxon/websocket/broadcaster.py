@@ -44,7 +44,7 @@ class Broadcaster(ABC):
         pass
 
     @abstractmethod
-    async def subscribe(self, channel: str) -> AsyncIterator[Any]:
+    def subscribe(self, channel: str) -> AsyncIterator[Any]:
         """Subscribe to a channel.
 
         Args:
@@ -71,7 +71,7 @@ class MemoryBroadcaster(Broadcaster):
                 drops its oldest messages instead of growing memory without limit.
         """
         self.queue_size = queue_size
-        self._subscribers: dict[str, list[asyncio.Queue]] = {}
+        self._subscribers: dict[str, list[asyncio.Queue[Any]]] = {}
         self._lock = asyncio.Lock()
 
     async def publish(self, channel: str, message: Any) -> None:
@@ -99,7 +99,7 @@ class MemoryBroadcaster(Broadcaster):
         Returns:
             An async iterator of messages.
         """
-        queue: asyncio.Queue = asyncio.Queue(maxsize=self.queue_size)
+        queue: asyncio.Queue[Any] = asyncio.Queue(maxsize=self.queue_size)
 
         async with self._lock:
             if channel not in self._subscribers:
@@ -145,7 +145,7 @@ class BroadcastManager:
         """
         self.broadcaster = broadcaster or MemoryBroadcaster()
         self._connections: dict[str, set[WebSocket]] = {}
-        self._listener_tasks: set[asyncio.Task] = set()
+        self._listener_tasks: set[asyncio.Task[Any]] = set()
         self._lock = asyncio.Lock()
 
     async def broadcast(self, channel: str, message: Any) -> None:

@@ -39,6 +39,7 @@ class Logger:
     def _create_handler(self, handler_config: dict[str, Any]) -> logging.Handler | None:
         handler_type = handler_config.get("type", "console")
 
+        handler: logging.Handler
         if handler_type == "console":
             handler = ConsoleHandler()
         elif handler_type == "file":

@@ -240,7 +240,7 @@ async def get_current_user(request: Request) -> User | None:
     return getattr(request, "user", None)
 
 
-def login_required(func: Callable) -> Callable:
+def login_required(func: Callable[..., Any]) -> Callable[..., Any]:
     """Protect a callable with a login requirement."""
 
     @wraps(func)
@@ -262,11 +262,12 @@ def login_required(func: Callable) -> Callable:
         if user is None:
             raise Unauthorized("Authentication required")
 
-        if callable(func):
-            result = func(*args, **kwargs)
+        candidate: Any = func
+        if callable(candidate):
+            result = candidate(*args, **kwargs)
             if hasattr(result, "__await__"):
                 return await result
             return result
-        return func(*args, **kwargs)
+        return candidate(*args, **kwargs)
 
     return wrapper

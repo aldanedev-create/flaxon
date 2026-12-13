@@ -59,6 +59,8 @@ class WebSocketDataError(ValueError):
 class WebSocket:
     """A convenient interface over ASGI WebSocket messages."""
 
+    user: Any  # set by WebSocket authentication helpers
+
     def __init__(self, scope: dict[str, Any], receive: Any, send: Any, manager: Any = None) -> None:
         self.scope = scope
         self._receive = receive

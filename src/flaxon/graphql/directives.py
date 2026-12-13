@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 
 class Directive:
@@ -53,7 +53,7 @@ class IncludeDirective(Directive):
 
     def apply(self, context: Any, args: dict[str, Any]) -> bool:
         """Perform the apply operation for include directive."""
-        return args.get("if", False)
+        return cast("bool", args.get("if", False))
 
 
 class DeprecatedDirective(Directive):

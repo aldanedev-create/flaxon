@@ -11,7 +11,7 @@ class Cache:
 
     def __init__(self, default_ttl: int = 300) -> None:
         self.default_ttl = default_ttl
-        self._cache: dict[str, tuple[Any, float, float]] = {}
+        self._cache: dict[str, tuple[Any, float | None, float]] = {}
         self._lock = asyncio.Lock()
 
     async def get(self, key: str, default: Any = None) -> Any:
@@ -57,7 +57,7 @@ class Cache:
 
             return True
 
-    async def get_or_set(self, key: str, func: Callable, ttl: int | None = None) -> Any:
+    async def get_or_set(self, key: str, func: Callable[..., Any], ttl: int | None = None) -> Any:
         """Compute and cache a value when its current cached value is missing."""
         value = await self.get(key)
         if value is not None:

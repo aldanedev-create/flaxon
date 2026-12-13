@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import re
 import uuid
+from collections.abc import Callable
 from datetime import date, datetime
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar, cast
 
 from .errors import FieldError
 from .validators import Validator, required_validator
@@ -33,7 +34,7 @@ class Field:
         self.description = description
         self.examples = examples or []
         self.name = ""
-        self._validators = []
+        self._validators: list[Callable[..., None]] = []
 
         if required:
             self._validators.append(required_validator)
@@ -107,7 +108,7 @@ class StrField(Field):
             raise FieldError(f"Must contain no more than {self.max_length} characters.")
         if self.pattern and not re.match(self.pattern, value):
             raise FieldError(f"Must match pattern: {self.pattern}")
-        return value
+        return cast("str | None", value)
 
 
 class IntField(Field):
@@ -229,7 +230,7 @@ class EmailField(StrField):
         value = super().deserialize(value)
         if value is not None and not self.EMAIL_RE.match(value):
             raise FieldError("Enter a valid email address.")
-        return value
+        return cast("str | None", value)
 
 
 class DateField(Field):
@@ -301,11 +302,14 @@ class DecimalField(Field):
             decimal = Decimal(str(value))
         except (TypeError, ValueError) as exc:
             raise FieldError("Expected a decimal number.") from exc
+        if not decimal.is_finite():
+            raise FieldError("Expected a finite decimal number.")
         if self.minimum is not None and decimal < self.minimum:
             raise FieldError(f"Must be at least {self.minimum}.")
         if self.maximum is not None and decimal > self.maximum:
             raise FieldError(f"Must be no greater than {self.maximum}.")
-        if self.places is not None and decimal.as_tuple().exponent < -self.places:
+        exponent = decimal.as_tuple().exponent
+        if self.places is not None and isinstance(exponent, int) and exponent < -self.places:
             raise FieldError(f"Must have at most {self.places} decimal places.")
         return decimal
 
@@ -344,7 +348,7 @@ class ListField(Field):
         self.min_items = min_items
         self.max_items = max_items
 
-    def deserialize(self, value: Any) -> list | None:
+    def deserialize(self, value: Any) -> list[Any] | None:
         """Restore a value from its serialized representation."""
         value = super().deserialize(value)
         if value is None:

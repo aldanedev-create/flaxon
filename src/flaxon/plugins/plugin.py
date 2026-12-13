@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, ClassVar
+from typing import Any
 
 
 class Plugin(ABC):
@@ -12,8 +12,8 @@ class Plugin(ABC):
     version: str = "0.1.0"
     description: str = ""
     author: str = ""
-    requires: ClassVar[list[str]] = []
-    provides: ClassVar[list[str]] = []
+    requires: list[str] = []  # noqa: RUF012 - class-level default, replaced per instance in __init__
+    provides: list[str] = []  # noqa: RUF012 - class-level default, replaced per instance in __init__
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)

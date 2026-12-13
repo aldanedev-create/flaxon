@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_attribute
 from flaxon.http import HTMLResponse
@@ -70,7 +70,7 @@ class Jinax:
     async def render(self, template_name: str, context: dict[str, Any] | None = None) -> str:
         """Render the requested content using the supplied context."""
         template = self.environment.get_template(template_name)
-        return await template.render_async(**(context or {}))
+        return cast("str", await template.render_async(**(context or {})))
 
     async def render_response(
         self,

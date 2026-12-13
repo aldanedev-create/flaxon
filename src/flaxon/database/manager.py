@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextvars import ContextVar
-from typing import Any
+from typing import Any, cast
 
 from .transactions import Transaction
 
@@ -60,11 +60,11 @@ class DatabaseManager:
 
     async def fetch_one(self, query: str, *args: Any) -> dict[str, Any] | None:
         """Fetch the one."""
-        return await self._call("fetch_one", query, *args)
+        return cast("dict[str, Any] | None", await self._call("fetch_one", query, *args))
 
     async def fetch_all(self, query: str, *args: Any) -> list[dict[str, Any]]:
         """Fetch the all."""
-        return await self._call("fetch_all", query, *args)
+        return cast("list[dict[str, Any]]", await self._call("fetch_all", query, *args))
 
     async def fetch_val(self, query: str, *args: Any) -> Any:
         """Fetch the val."""

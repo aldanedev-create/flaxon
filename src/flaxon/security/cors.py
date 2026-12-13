@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from flaxon.middleware import CORSMiddleware as BaseCORSMiddleware
 
@@ -89,7 +89,7 @@ class CORSMiddleware(BaseCORSMiddleware):
     def _origin(self, scope: dict[str, Any]) -> str | None:
         for key, value in scope.get("headers", []):
             if key.lower() == b"origin":
-                return value.decode("latin-1")
+                return cast("str | None", value.decode("latin-1"))
         return None
 
     def _allowed_origin(self, origin: str | None) -> str | None:

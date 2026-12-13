@@ -45,7 +45,7 @@ def run_async(
     env: str = "development",
     log_level: str = "info",
     **kwargs: Any,
-) -> asyncio.Task:
+) -> asyncio.Task[Any]:
     """Perform the run async operation for this subsystem."""
     config = ServerConfig(
         host=host,

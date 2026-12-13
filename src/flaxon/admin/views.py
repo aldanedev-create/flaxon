@@ -62,7 +62,7 @@ class AdminView:
         self.request = request
         self.dashboard = dashboard
 
-    async def invalid_form(self, error, data, template, obj=None):
+    async def invalid_form(self, error: Any, data: Any, template: Any, obj: Any = None) -> Any:
         """Perform the invalid form operation for admin view."""
         adapter = self.admin_model.model
         schema = await adapter.form_schema() if hasattr(adapter, "form_schema") else {}
@@ -109,7 +109,7 @@ class AdminView:
     def _form_dict(form: Any) -> dict[str, Any]:
         """Normalize framework FormData and test/client dictionaries alike."""
         if hasattr(form, "to_dict"):
-            return form.to_dict()
+            return cast("dict[str, Any]", form.to_dict())
         if isinstance(form, dict):
             return dict(form)
         return dict(form or {})
@@ -134,7 +134,7 @@ class AdminView:
         setattr(error, "field_errors", errors)  # noqa: B010 - admin errors carry per-field messages
         return cast(
             "HTMLResponse | RedirectResponse",
-            await self.invalid_form(error, data, template, obj),  # type: ignore[no-untyped-call]
+            await self.invalid_form(error, data, template, obj),
         )
 
 
@@ -171,7 +171,7 @@ class ChangeListView(AdminView):
             raise bad_request_type(f"Unknown lens '{name}'")
         return lens
 
-    def _filter_legacy_objects(self, objects):
+    def _filter_legacy_objects(self, objects: Any) -> Any:
         needle = self.request.query.get("q", "").lower()
         if needle:
             fields = self.admin_model.search_fields or self.admin_model.fields
@@ -326,7 +326,7 @@ class ChangeListView(AdminView):
                 getattr(self.request, "user", None), self.admin_model.get_name(), "read"
             ),
         }
-        return await self.dashboard.jinax.render_response("admin/list.html", context)
+        return cast("HTMLResponse", await self.dashboard.jinax.render_response("admin/list.html", context))
 
     def _can_action(self, action_name: str) -> bool:
         user = getattr(self.request, "user", None)
@@ -376,7 +376,7 @@ class DetailView(AdminView):
                 getattr(self.request, "user", None), self.admin_model.get_name(), "delete"
             ),
         }
-        return await self.dashboard.jinax.render_response("admin/detail.html", context)
+        return cast("HTMLResponse", await self.dashboard.jinax.render_response("admin/detail.html", context))
 
 
 class CreateView(AdminView):
@@ -400,10 +400,13 @@ class CreateView(AdminView):
             # Hook for model saving instance if supported by model manager
             model_class = self.admin_model.model
             if not hasattr(model_class, "create_instance"):
-                return await self.invalid_form(
-                    unsupported_write(self.admin_model, "create_instance"),
-                    form_data,
-                    "admin/add.html",
+                return cast(
+                    "HTMLResponse | RedirectResponse",
+                    await self.invalid_form(
+                        unsupported_write(self.admin_model, "create_instance"),
+                        form_data,
+                        "admin/add.html",
+                    ),
                 )
             result = None
             try:
@@ -411,15 +414,21 @@ class CreateView(AdminView):
                 if hasattr(result, "__await__"):
                     result = await result
             except BadRequest as exc:
-                return await self.invalid_form(exc, form_data, "admin/add.html")
+                return cast(
+                    "HTMLResponse | RedirectResponse",
+                    await self.invalid_form(exc, form_data, "admin/add.html"),
+                )
             if result is None:
-                return await self.invalid_form(
-                    BadRequest(
-                        "The record was not created: create_instance() returned no record. "
-                        "Nothing was written to the database."
+                return cast(
+                    "HTMLResponse | RedirectResponse",
+                    await self.invalid_form(
+                        BadRequest(
+                            "The record was not created: create_instance() returned no record. "
+                            "Nothing was written to the database."
+                        ),
+                        form_data,
+                        "admin/add.html",
                     ),
-                    form_data,
-                    "admin/add.html",
                 )
             record_id = (
                 str(result.get("id", "")) if isinstance(result, dict) else str(getattr(result, "pk", ""))
@@ -451,7 +460,10 @@ class CreateView(AdminView):
             "user": getattr(self.request, "user", None),
             "write_disabled": write_disabled_notice(self.admin_model, "create_instance"),
         }
-        return await self.dashboard.jinax.render_response("admin/add.html", context)
+        return cast(
+            "HTMLResponse | RedirectResponse",
+            await self.dashboard.jinax.render_response("admin/add.html", context),
+        )
 
 
 class UpdateView(AdminView):
@@ -480,7 +492,7 @@ class UpdateView(AdminView):
         else:
             value = dict(getattr(obj, "__dict__", {}))
         try:
-            return json.loads(json.dumps(value, default=str))
+            return cast("dict[str, Any]", json.loads(json.dumps(value, default=str)))
         except (TypeError, ValueError):
             return {"value": str(value)}
 
@@ -496,7 +508,7 @@ class UpdateView(AdminView):
         model_class = self.admin_model.model
 
         if self.request.method == "POST":
-            return await self._render_post(model_class=model_class)
+            return cast("HTMLResponse | RedirectResponse", await self._render_post(model_class=model_class))
 
         obj = await self._get_object()
         field_values: dict[str, str] = {}
@@ -567,9 +579,12 @@ class UpdateView(AdminView):
             "last_modified": last_modified,
             "write_disabled": write_disabled_notice(self.admin_model, "update_instance"),
         }
-        return await self.dashboard.jinax.render_response("admin/edit.html", context)
+        return cast(
+            "HTMLResponse | RedirectResponse",
+            await self.dashboard.jinax.render_response("admin/edit.html", context),
+        )
 
-    async def _render_post(self, *, model_class):  # noqa: C901 - form validation + audit path
+    async def _render_post(self, *, model_class: Any) -> Any:  # noqa: C901 - form validation + audit path
         """Handle post behavior for render."""
         form_data = await self.request.form() if hasattr(self.request, "form") else {}
         form_data = self._form_dict(form_data)
@@ -700,4 +715,7 @@ class DeleteView(AdminView):
             "fields": self.admin_model.fields,
             "user": getattr(self.request, "user", None),
         }
-        return await self.dashboard.jinax.render_response("admin/delete.html", context)
+        return cast(
+            "HTMLResponse | RedirectResponse",
+            await self.dashboard.jinax.render_response("admin/delete.html", context),
+        )

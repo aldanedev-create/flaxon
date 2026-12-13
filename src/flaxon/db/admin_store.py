@@ -14,6 +14,7 @@ import sqlite3
 import threading
 import time
 from pathlib import Path
+from typing import Any
 
 from tortoise.context import TortoiseContext, _current_context
 from tortoise.transactions import in_transaction
@@ -24,7 +25,7 @@ from .storemodels import AdminEntry, AdminOperation
 class ORMAdminStore:
     """Ormadmin store implementation for the db subsystem."""
 
-    def __init__(self, database_url):
+    def __init__(self, database_url: Any) -> None:
         self.loop = asyncio.new_event_loop()
         self.context = TortoiseContext()
         self.lock = threading.RLock()
@@ -49,8 +50,8 @@ class ORMAdminStore:
             self.close()
             raise
 
-    def _run(self, coroutine):
-        async def bound():
+    def _run(self, coroutine: Any) -> Any:
+        async def bound() -> Any:
             token = _current_context.set(self.context)
             try:
                 return await coroutine
@@ -67,22 +68,22 @@ class ORMAdminStore:
         return future.result()
 
     @staticmethod
-    def _id(namespace, key):
+    def _id(namespace: Any, key: Any) -> Any:
         return hashlib.sha256(f"{namespace}\0{key}".encode()).hexdigest()
 
-    def get(self, namespace, key, default=None):
+    def get(self, namespace: Any, key: Any, default: Any = None) -> Any:
         """Retrieve the requested value using this object's configured behavior."""
 
-        async def read():
+        async def read() -> Any:
             row = await AdminEntry.get_or_none(pk=self._id(namespace, key))
             return row.value if row else default
 
         return self._run(read())
 
-    def set(self, namespace, key, value):
+    def set(self, namespace: Any, key: Any, value: Any) -> Any:
         """Store the supplied value under its key."""
 
-        async def write():
+        async def write() -> None:
             await AdminEntry.update_or_create(
                 id=self._id(namespace, key),
                 defaults={
@@ -94,10 +95,10 @@ class ORMAdminStore:
 
         return self._run(write())
 
-    def mutate(self, namespace, key, callback, default=None):
+    def mutate(self, namespace: Any, key: Any, callback: Any, default: Any = None) -> Any:
         """Perform the mutate operation for ormadmin store."""
 
-        async def change():
+        async def change() -> Any:
             async with in_transaction():
                 # Ensure even the first mutation has a row to lock.
                 await AdminEntry.get_or_create(
@@ -116,23 +117,23 @@ class ORMAdminStore:
 
         return self._run(change())
 
-    def delete(self, namespace, key):
+    def delete(self, namespace: Any, key: Any) -> Any:
         """Delete the specified entry from the configured store."""
         return self._run(AdminEntry.filter(id=self._id(namespace, key)).delete())
 
-    def list(self, namespace):
+    def list(self, namespace: Any) -> Any:
         """Return the matching entries."""
 
-        async def read():
+        async def read() -> Any:
             return {row.key: row.value for row in await AdminEntry.filter(namespace=namespace)}
 
         return self._run(read())
 
-    def record_operation(self, kind, payload, operation_id=None):
+    def record_operation(self, kind: Any, payload: Any, operation_id: Any = None) -> Any:
         """Record the operation."""
         identifier = operation_id or secrets.token_hex(8)
 
-        async def write():
+        async def write() -> Any:
             await AdminOperation.update_or_create(
                 id=identifier,
                 defaults={
@@ -145,10 +146,10 @@ class ORMAdminStore:
 
         return self._run(write())
 
-    def list_operations(self, limit=100):
+    def list_operations(self, limit: int = 100) -> Any:
         """List the operations."""
 
-        async def read():
+        async def read() -> Any:
             rows = await AdminOperation.all().order_by("-created_at").limit(max(1, min(limit, 5000)))
             return [
                 {"id": row.id, "kind": row.kind, "timestamp": row.created_at, **row.payload} for row in rows
@@ -156,11 +157,11 @@ class ORMAdminStore:
 
         return self._run(read())
 
-    def prune_operations(self, before):
+    def prune_operations(self, before: Any) -> Any:
         """Perform the prune operations operation for ormadmin store."""
         return self._run(AdminOperation.filter(created_at__lt=before).delete())
 
-    def close(self):
+    def close(self) -> None:
         """Release the resources held by this object."""
         if not self.closed:
             try:
@@ -171,7 +172,7 @@ class ORMAdminStore:
                 self.thread.join(timeout=10)
                 self.loop.close()
 
-    def import_sqlite(self, source_path):
+    def import_sqlite(self, source_path: Any) -> Any:
         """Copy a legacy store atomically, refusing a nonempty destination."""
         source = Path(source_path).resolve()
         if not source.is_file():
@@ -182,7 +183,7 @@ class ORMAdminStore:
                 "SELECT id, kind, payload, created_at FROM flaxon_admin_operations"
             ).fetchall()
 
-        async def copy():
+        async def copy() -> Any:
             async with in_transaction():
                 if await AdminEntry.all().exists() or await AdminOperation.all().exists():
                     raise ValueError("Destination Admin store must be empty")

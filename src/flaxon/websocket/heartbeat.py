@@ -11,7 +11,7 @@ import asyncio
 import contextlib
 import logging
 import time
-from typing import Any
+from typing import Any, cast
 
 from .connection import WebSocket, WebSocketDisconnect
 
@@ -54,7 +54,7 @@ class Heartbeat:
         """
         self.interval = interval
         self.timeout = timeout
-        self._tasks: dict[WebSocket, asyncio.Task] = {}
+        self._tasks: dict[WebSocket, asyncio.Task[Any]] = {}
         self._last_pong: dict[WebSocket, float] = {}
         self._lock = asyncio.Lock()
 
@@ -173,7 +173,7 @@ class HeartbeatMiddleware:
                     ):
                         self.heartbeat.pong_received(socket)
                         continue
-                    return message
+                    return cast("dict[str, Any]", message)
                 except WebSocketDisconnect:
                     await self.heartbeat.stop(socket)
                     raise

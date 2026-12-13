@@ -3,10 +3,11 @@ from __future__ import annotations
 import logging
 import sys
 from logging.handlers import RotatingFileHandler as BaseRotatingFileHandler
-from typing import Any
+from socket import SocketKind
+from typing import Any, cast
 
 
-class ConsoleHandler(logging.StreamHandler):
+class ConsoleHandler(logging.StreamHandler[Any]):
     """Write records to a stream, using standard output by default."""
 
     def __init__(self, stream: Any = None) -> None:
@@ -42,7 +43,7 @@ class SyslogHandler(logging.handlers.SysLogHandler):
         self,
         address: tuple[str, int] | str = ("localhost", 514),
         facility: int = logging.handlers.SysLogHandler.LOG_USER,
-        socktype: int | None = None,
+        socktype: SocketKind | None = None,
     ) -> None:
         super().__init__(address, facility, socktype)
 
@@ -88,4 +89,4 @@ def create_handler(
     if handler_class is None:
         raise ValueError(f"Unknown handler type: {handler_type}")
 
-    return handler_class(**kwargs)
+    return cast("logging.Handler", handler_class(**kwargs))

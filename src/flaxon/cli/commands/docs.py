@@ -85,7 +85,7 @@ class DocsCommand(Command):
         return 0
 
     @staticmethod
-    def _check_output(output_path: str, spec: dict, console: Any) -> int:
+    def _check_output(output_path: str, spec: dict[str, Any], console: Any) -> int:
         try:
             with Path(output_path).open(encoding="utf-8") as file:
                 existing = json.load(file)

@@ -119,9 +119,9 @@ class StreamingResponse(Response):
             "headers": self.headers.to_asgi(),
         })
         if hasattr(self.content, "__aiter__"):
-            async for chunk in self.content:  # type: ignore[union-attr]
+            async for chunk in self.content:
                 await send({"type": "http.response.body", "body": chunk, "more_body": True})
         else:
-            for chunk in self.content:  # type: ignore[union-attr]
+            for chunk in self.content:
                 await send({"type": "http.response.body", "body": chunk, "more_body": True})
         await send({"type": "http.response.body", "body": b"", "more_body": False})

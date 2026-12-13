@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-from typing import Any
+from typing import Any, cast
 
 from .cookie import CookieSession
 from .session import Session
@@ -48,7 +48,7 @@ class SessionManager:
 
     async def get(self, session_id: str) -> Session | None:
         """Retrieve the requested value using this object's configured behavior."""
-        return await self.backend.get(session_id)
+        return cast("Session | None", await self.backend.get(session_id))
 
     async def get_or_create(self, session_id: str | None = None) -> Session:
         """Retrieve an existing entry or create one from the supplied defaults."""

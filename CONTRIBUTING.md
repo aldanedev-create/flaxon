@@ -111,10 +111,9 @@ baseline when fixing old findings; do not increase it to accept new warnings.
 ## Type Checking
 
 Flaxon uses mypy for static type checking. Configuration is in `mypy.ini`.
-`python scripts/typecheck.py` checks 11 core modules with the strict configuration.
-Imports from unchecked modules are not followed by this gate. Run
-`python scripts/typecheck.py --full` to audit the whole package; that command
-currently fails on existing typing debt. See [the audit](docs/quality-audit.md).
+`python scripts/typecheck.py` checks the whole `src/flaxon` package with the strict configuration and
+must report no errors. Use `python scripts/typecheck.py --core` for a faster pass over the core modules only.
+Do not add `# type: ignore` without an error code and a reason; unused ignores are reported.
 
 ## Test Organization
 

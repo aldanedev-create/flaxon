@@ -326,6 +326,44 @@ Studio runs inside your application's own database context, so it shows the same
 
 </details>
 
+### Editor support (VS Code)
+
+Flaxon has a [VS Code extension](https://github.com/Flaxon-Labs/flaxon-vscode) that understands your application's real structure: routes, modules, models, templates, admin resources and Teloce UI trees. It works by static analysis, so your application code is never imported or executed.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Flaxon-Labs/flaxon-vscode/main/resources/screenshots/route-explorer.gif" alt="The Flaxon Route Explorer in VS Code listing every HTTP and WebSocket route" width="820">
+</p>
+
+- **Route Explorer:** every HTTP and WebSocket route with its effective mounted path and methods. Select one to jump to its handler, even when the path comes from a mounted module.
+- **Architecture graph:** modules, models, admin resources, templates, integrations and UI trees on one diagram, with mount, import, `requires`, relation and admin edges in distinct colours.
+- **Project dashboard:** counts, integrations and diagnostics on one screen, each problem linking to the line that caused it.
+- **Teloce UI support:** completions, hover and go-to-definition for `.html` and `.vel` components, plus checks for `request.compile()` without `app.use_teloce()` and for missing `ui_dir` folders.
+- **Completions and API help:** `@app.` route decorators, `fields.` validation fields and `request.` APIs, with hover docs, quick fixes and snippets (`froute`, `fpost`, `fws`, `fschema`, `fvalidation`, `fmiddleware`, `ftest`).
+- **Run and debug:** **Flaxon: Run App** starts a managed `flaxon run` with output in its own channel and a status-bar indicator; **Flaxon: Debug App** runs it under the Python debugger. The Test Explorer discovers pytest tests too.
+
+<details>
+<summary>More screenshots</summary>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Flaxon-Labs/flaxon-vscode/main/resources/screenshots/architecture-graph.gif" alt="The Flaxon architecture graph" width="820">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Flaxon-Labs/flaxon-vscode/main/resources/screenshots/dashboard.gif" alt="The Flaxon project dashboard" width="820">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Flaxon-Labs/flaxon-vscode/main/resources/screenshots/teloce-ui.gif" alt="The Teloce UI tree in the Flaxon Explorer" width="820">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Flaxon-Labs/flaxon-vscode/main/resources/screenshots/intellisense.png" alt="Flaxon IntelliSense and hover help" width="820">
+</p>
+
+</details>
+
+**Install:** download the `.vsix` from the extension repository, then in VS Code open **Extensions**, choose the `...` menu, **Install from VSIX...**, and select the file. It needs VS Code 1.75+, Python 3.11+ and a project that uses Flaxon. Open the folder, then run **Flaxon: Run App** or **Flaxon: Show Routes** from the Command Palette. The default entry point is `app:app`; set `flaxon.entryPoint` if yours differs.
+
 <details>
 <summary>What did <code>flaxon new</code> create?</summary>
 

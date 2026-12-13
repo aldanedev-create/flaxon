@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 try:
     from jinja2 import BaseLoader, TemplateNotFound
 except ImportError:  # pragma: no cover - Jinax raises a clearer error when used.
-    TemplateNotFound = FileNotFoundError
+    TemplateNotFound = FileNotFoundError  # type: ignore[assignment, misc]
 
     class BaseLoader:  # type: ignore[no-redef]
         """Fallback base so importing optional loader helpers stays lightweight."""
@@ -35,7 +35,10 @@ class CompositeLoader(BaseLoader):
         """Return the source."""
         for loader in self.loaders:
             try:
-                return loader.get_source(environment, template)
+                return cast(
+                    "tuple[str, str | None, Callable[[], bool] | None]",
+                    loader.get_source(environment, template),
+                )
             except (FileNotFoundError, TemplateNotFound):
                 continue
 
@@ -67,5 +70,5 @@ class CompositeLoader(BaseLoader):
     def __len__(self) -> int:
         return len(self.loaders)
 
-    def __iter__(self):
+    def __iter__(self) -> Any:
         return iter(self.loaders)

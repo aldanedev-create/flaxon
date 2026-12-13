@@ -185,7 +185,9 @@ def validate_variable_types(schema: Any, document: Any) -> list[GraphQLValidatio
                     variable = getattr(var_def, "variable", None)
                     name_node = variable if variable is not None else getattr(var_def, "name", None)
                     if hasattr(name_node, "name"):
+                        assert name_node is not None
                         name_node = name_node.name
+                    assert name_node is not None
                     var_name = name_node.value if hasattr(name_node, "value") else str(name_node)
                     errors.append(
                         GraphQLValidationError(f"Variable '${var_name}' has unknown type '{var_type_name}'.")

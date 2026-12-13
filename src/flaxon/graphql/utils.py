@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any
+from typing import Any, cast
 
 
 async def graphql(
@@ -13,7 +13,10 @@ async def graphql(
     operation_name: str | None = None,
 ) -> dict[str, Any]:
     """Execute a GraphQL query against a schema. Shorthand for schema.execute(...)."""
-    return await schema.execute(query, variables=variables, context=context, operation_name=operation_name)
+    return cast(
+        "dict[str, Any]",
+        await schema.execute(query, variables=variables, context=context, operation_name=operation_name),
+    )
 
 
 def graphql_to_dict(obj: Any) -> dict[str, Any]:
@@ -25,7 +28,7 @@ def graphql_to_dict(obj: Any) -> dict[str, Any]:
         return obj
 
     if hasattr(obj, "to_dict"):
-        return obj.to_dict()
+        return cast("dict[str, Any]", obj.to_dict())
 
     if hasattr(obj, "__dict__"):
         return {k: v for k, v in obj.__dict__.items() if not k.startswith("_")}
@@ -40,7 +43,7 @@ def graphql_to_json(obj: Any) -> str:
 
 def graphql_format_error(message: str, line: int | None = None, column: int | None = None) -> dict[str, Any]:
     """Provide format error behavior for GraphQL integration."""
-    error = {"message": message}
+    error: dict[str, Any] = {"message": message}
     if line is not None and column is not None:
         error["locations"] = [{"line": line, "column": column}]
     return error
@@ -101,7 +104,7 @@ async def graphql_async_get_value(obj: Any, field: str) -> Any:
 def graphql_is_required_field(field: Any) -> bool:
     """Provide is required field behavior for GraphQL integration."""
     if hasattr(field, "required"):
-        return field.required
+        return cast("bool", field.required)
     return False
 
 

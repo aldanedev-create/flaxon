@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 
 class Runtime:
@@ -14,25 +14,25 @@ class Runtime:
         """Render the requested content using the supplied context."""
         ctx = {**self._context, **(context or {})}
         template_obj = self.environment.get_template(template)
-        return template_obj.render(**ctx)
+        return cast("str", template_obj.render(**ctx))
 
     async def render_async(self, template: str, context: dict[str, Any] | None = None) -> str:
         """Render the async."""
         ctx = {**self._context, **(context or {})}
         template_obj = self.environment.get_template(template)
-        return await template_obj.render_async(**ctx)
+        return cast("str", await template_obj.render_async(**ctx))
 
     def render_string(self, source: str, context: dict[str, Any] | None = None) -> str:
         """Render the string."""
         ctx = {**self._context, **(context or {})}
         template_obj = self.environment.from_string(source)
-        return template_obj.render(**ctx)
+        return cast("str", template_obj.render(**ctx))
 
     async def render_string_async(self, source: str, context: dict[str, Any] | None = None) -> str:
         """Render the string async."""
         ctx = {**self._context, **(context or {})}
         template_obj = self.environment.from_string(source)
-        return await template_obj.render_async(**ctx)
+        return cast("str", await template_obj.render_async(**ctx))
 
     def add_global(self, name: str, value: Any) -> None:
         """Add the global."""

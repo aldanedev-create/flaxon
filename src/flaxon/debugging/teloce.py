@@ -8,7 +8,7 @@ import re
 import secrets
 import time
 import uuid
-from typing import Any
+from typing import Any, cast
 from urllib.parse import unquote, urlsplit
 
 from flaxon.debugging.redaction import Redactor
@@ -170,7 +170,10 @@ class TeloceDebugger:
             return None
         if not any(path.is_relative_to(source.directory) for source in self.integration.sources):
             return None
-        return self.integration.editor_link.url_for(path, relpath=component, line=line, column=column)
+        return cast(
+            "str | None",
+            self.integration.editor_link.url_for(path, relpath=component, line=line, column=column),
+        )
 
     @staticmethod
     def _safe_path(value: Any) -> str:

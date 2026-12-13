@@ -38,10 +38,10 @@ def has_role(user: User | None, role: str) -> bool:
     return user.has_role(role)
 
 
-def authorize(permission: str | None = None, role: str | None = None) -> Callable:
+def authorize(permission: str | None = None, role: str | None = None) -> Callable[..., Any]:
     """Check access using the configured authorization rules."""
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
             request = endpoint_request(args, kwargs)
 
@@ -68,12 +68,12 @@ def authorize(permission: str | None = None, role: str | None = None) -> Callabl
     return decorator
 
 
-def permission_required(permission: str) -> Callable:
+def permission_required(permission: str) -> Callable[..., Any]:
     """Protect a callable with a permission requirement."""
     return authorize(permission=permission)
 
 
-def role_required(role: str) -> Callable:
+def role_required(role: str) -> Callable[..., Any]:
     """Protect a callable with a role requirement."""
     return authorize(role=role)
 

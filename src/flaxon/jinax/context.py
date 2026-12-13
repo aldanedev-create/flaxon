@@ -49,7 +49,7 @@ class Context:
         self.set(name, value)
 
     def __contains__(self, name: str) -> bool:
-        return name in self._data or (self.parent and name in self.parent)
+        return name in self._data or (self.parent is not None and name in self.parent)
 
     def __repr__(self) -> str:
         """Perform the   repr   operation for context."""

@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable
 from functools import cache as singleton, wraps
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from .cache import Cache
 from .key_builder import KeyBuilder
@@ -44,7 +44,7 @@ def cached(
             asyncio.run(cache_obj.set(key, result, ttl))
             return result
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
@@ -73,7 +73,7 @@ def cached_async(
             await cache_obj.set(key, result, ttl)
             return result
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
@@ -95,7 +95,7 @@ def invalidate_cache(
 
             return func(*args, **kwargs)
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
@@ -112,7 +112,7 @@ def invalidate_pattern(
             """Perform the wrapper operation for this subsystem."""
             return func(*args, **kwargs)
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
@@ -151,6 +151,6 @@ def cache_method(
             await cache_obj.set(key, result, ttl)
             return result
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator

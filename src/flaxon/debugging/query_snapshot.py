@@ -7,12 +7,12 @@ from typing import Any
 class QuerySnapshot:
     """Query snapshot implementation for the debugging subsystem."""
 
-    def __init__(self, query: str, params: tuple | None = None, duration: float = 0) -> None:
+    def __init__(self, query: str, params: tuple[Any, ...] | None = None, duration: float = 0) -> None:
         self.query = query
         self.params = params or ()
         self.duration = duration
         self.timestamp = time.time()
-        self._result_preview = None
+        self._result_preview: Any = None
 
     def set_result_preview(self, result: Any, limit: int = 5) -> None:
         """Set the result preview."""
@@ -34,7 +34,9 @@ class QuerySnapshot:
         }
 
     @classmethod
-    def from_execution(cls, query: str, params: tuple | None = None, duration: float = 0) -> QuerySnapshot:
+    def from_execution(
+        cls, query: str, params: tuple[Any, ...] | None = None, duration: float = 0
+    ) -> QuerySnapshot:
         """Construct from the execution."""
         return cls(query, params, duration)
 
@@ -75,5 +77,5 @@ class QuerySnapshotCollector:
     def __len__(self) -> int:
         return len(self._snapshots)
 
-    def __iter__(self):
+    def __iter__(self) -> Any:
         return iter(self._snapshots)

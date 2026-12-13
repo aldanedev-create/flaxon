@@ -4,7 +4,7 @@ import importlib
 import importlib.util
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_attribute
 
@@ -20,7 +20,7 @@ class PluginDiscovery:
 
     def discover_from_path(self, path: str) -> list[Plugin]:
         """Perform the discover from path operation for plugin discovery."""
-        plugins = []
+        plugins: list[Any] = []
         path_obj = Path(path)
 
         if not path_obj.exists():
@@ -82,7 +82,7 @@ class PluginDiscovery:
 
     def _extract_plugin(self, module: Any) -> Plugin | None:
         if hasattr(module, "plugin"):
-            return module.plugin
+            return cast("Plugin | None", module.plugin)
 
         for attr_name in dir(module):
             attr = getattr(module, attr_name)
@@ -101,9 +101,12 @@ class PluginDiscovery:
 
         simple_plugin_type = import_attribute("flaxon.plugins.plugin", "SimplePlugin")
 
-        return simple_plugin_type(
-            name=name,
-            setup_func=module.setup,
-            version=version,
-            description=description,
+        return cast(
+            "Plugin",
+            simple_plugin_type(
+                name=name,
+                setup_func=module.setup,
+                version=version,
+                description=description,
+            ),
         )

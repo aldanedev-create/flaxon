@@ -8,7 +8,7 @@ with common prefixes, middleware, and dependencies.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 from .router import Router
 
@@ -65,39 +65,39 @@ class RouteGroup:
         methods: set[str] | list[str] | tuple[str, ...] = ("GET",),
         name: str | None = None,
         **metadata: Any,
-    ) -> Callable:
+    ) -> Callable[..., Any]:
         """Register a route with custom methods."""
         return self.router.route(path, methods=methods, name=name, **metadata)
 
-    def get(self, path: str, *, name: str | None = None, **metadata: Any) -> Callable:
+    def get(self, path: str, *, name: str | None = None, **metadata: Any) -> Callable[..., Any]:
         """Register a GET route."""
         return self.router.get(path, name=name, **metadata)
 
-    def post(self, path: str, *, name: str | None = None, **metadata: Any) -> Callable:
+    def post(self, path: str, *, name: str | None = None, **metadata: Any) -> Callable[..., Any]:
         """Register a POST route."""
         return self.router.post(path, name=name, **metadata)
 
-    def put(self, path: str, *, name: str | None = None, **metadata: Any) -> Callable:
+    def put(self, path: str, *, name: str | None = None, **metadata: Any) -> Callable[..., Any]:
         """Register a PUT route."""
         return self.router.put(path, name=name, **metadata)
 
-    def patch(self, path: str, *, name: str | None = None, **metadata: Any) -> Callable:
+    def patch(self, path: str, *, name: str | None = None, **metadata: Any) -> Callable[..., Any]:
         """Register a PATCH route."""
         return self.router.patch(path, name=name, **metadata)
 
-    def delete(self, path: str, *, name: str | None = None, **metadata: Any) -> Callable:
+    def delete(self, path: str, *, name: str | None = None, **metadata: Any) -> Callable[..., Any]:
         """Register a DELETE route."""
         return self.router.delete(path, name=name, **metadata)
 
-    def head(self, path: str, *, name: str | None = None) -> Callable:
+    def head(self, path: str, *, name: str | None = None) -> Callable[..., Any]:
         """Register a HEAD route."""
-        return self.router.head(path, name=name)
+        return cast("Callable[..., Any]", self.router.head(path, name=name))
 
-    def options(self, path: str, *, name: str | None = None) -> Callable:
+    def options(self, path: str, *, name: str | None = None) -> Callable[..., Any]:
         """Register an OPTIONS route."""
-        return self.router.options(path, name=name)
+        return cast("Callable[..., Any]", self.router.options(path, name=name))
 
-    def websocket(self, path: str, *, name: str | None = None) -> Callable:
+    def websocket(self, path: str, *, name: str | None = None) -> Callable[..., Any]:
         """Register a WebSocket route."""
         return self.router.websocket(path, name=name)
 

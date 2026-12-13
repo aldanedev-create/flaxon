@@ -7,7 +7,7 @@ This module provides utilities for parsing and handling form data from HTTP requ
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, cast
 from urllib.parse import parse_qs
 
 from flaxon._imports import import_attribute
@@ -50,7 +50,7 @@ class FormData:
         """
         values = self._data.get(key)
         if not values:
-            return default
+            return cast("str | None", default)
         return values[0]
 
     def get_list(self, key: str) -> list[str]:
@@ -223,4 +223,4 @@ class FormData:
         multipart_parser_type = import_attribute("flaxon.http.uploads", "MultipartParser")
 
         parser = multipart_parser_type(content_type)
-        return await parser.parse(request)
+        return cast("FormData", await parser.parse(request))

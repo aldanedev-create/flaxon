@@ -59,6 +59,7 @@ class RoleRegistry:
     """Role registry implementation for the security subsystem."""
 
     _instance: RoleRegistry | None = None
+    _roles: dict[str, Role]
 
     def __new__(cls) -> RoleRegistry:
         """Allocate an instance with the requested configuration."""
@@ -100,10 +101,10 @@ def register_role(
     return role
 
 
-def role_required(role: str | Role) -> Callable:
+def role_required(role: str | Role) -> Callable[..., Any]:
     """Protect a callable with a role requirement."""
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(func)
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
             request = endpoint_request(args, kwargs)

@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_attribute, import_module
 
@@ -14,7 +14,7 @@ class Command:
     def __init__(
         self,
         name: str,
-        handler: Callable,
+        handler: Callable[..., Any],
         help_text: str = "",
         description: str = "",
     ) -> None:
@@ -35,7 +35,7 @@ class Command:
 
     def run(self, args: argparse.Namespace, console: Any) -> int:
         """Run the configured operation."""
-        return self.handler(args, console)
+        return cast("int", self.handler(args, console))
 
 
 class CommandGroup:

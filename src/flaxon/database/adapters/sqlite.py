@@ -14,7 +14,7 @@ class SQLiteAdapter(BaseAdapter):
     def __init__(self, database: str = ":memory:", **kwargs: Any) -> None:
         self.database = database
         self.kwargs = kwargs
-        self._conn = None
+        self._conn: Any = None
         self._in_transaction = False
 
     @staticmethod

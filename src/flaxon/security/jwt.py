@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import functools
 import time
-from typing import Any, cast
+from typing import Any
 
 import jwt as pyjwt
 
@@ -53,7 +53,8 @@ class JWT:
         if self.audience is not None:
             claims["aud"] = self.audience
         headers = {"kid": self.key_id} if self.key_id is not None else None
-        return cast(str, pyjwt.encode(claims, self.secret_key, algorithm=self.algorithm, headers=headers))
+        encoded: str = pyjwt.encode(claims, self.secret_key, algorithm=self.algorithm, headers=headers)
+        return encoded
 
     def decode(self, token: str) -> dict[str, Any]:
         """Verify expiry, fixed algorithm, configured claims, and trusted key IDs."""
@@ -72,18 +73,16 @@ class JWT:
                 required.append("iss")
             if self.audience is not None:
                 required.append("aud")
-            return cast(
-                dict[str, Any],
-                pyjwt.decode(
-                    token,
-                    key,
-                    algorithms=[self.algorithm],
-                    issuer=self.issuer,
-                    audience=self.audience,
-                    leeway=self.leeway,
-                    options={"require": required},
-                ),
+            payload: dict[str, Any] = pyjwt.decode(
+                token,
+                key,
+                algorithms=[self.algorithm],
+                issuer=self.issuer,
+                audience=self.audience,
+                leeway=self.leeway,
+                options={"require": required},
             )
+            return payload
         except pyjwt.ExpiredSignatureError as exc:
             raise Unauthorized("Token has expired") from exc
         except (pyjwt.InvalidTokenError, ValueError, TypeError, OverflowError) as exc:

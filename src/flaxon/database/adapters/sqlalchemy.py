@@ -14,8 +14,8 @@ class SQLAlchemyAdapter(BaseAdapter):
     def __init__(self, database_url: str, **kwargs: Any) -> None:
         self.database_url = database_url
         self.kwargs = kwargs
-        self._engine = None
-        self._session = None
+        self._engine: Any = None
+        self._session: Any = None
 
     @staticmethod
     def _prepare(query: str, args: tuple[Any, ...]) -> tuple[Any, dict[str, Any]]:

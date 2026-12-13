@@ -14,7 +14,7 @@ class MemorySubscriptionBackend:
     """
 
     def __init__(self) -> None:
-        self._queues: dict[str, asyncio.Queue] = {}
+        self._queues: dict[str, asyncio.Queue[Any]] = {}
         self._sub_map: dict[str, str] = {}
         self._operation_subs: dict[str, set[str]] = {}
 

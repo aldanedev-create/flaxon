@@ -8,7 +8,9 @@ from typing import Any
 class Fixture:
     """Fixture implementation for the testing subsystem."""
 
-    def __init__(self, name: str, setup: Callable, teardown: Callable | None = None) -> None:
+    def __init__(
+        self, name: str, setup: Callable[..., Any], teardown: Callable[..., Any] | None = None
+    ) -> None:
         self.name = name
         self.setup = setup
         self.teardown = teardown
@@ -46,7 +48,9 @@ class FixtureLoader:
         """Perform the register operation for fixture loader."""
         self._fixtures[fixture.name] = fixture
 
-    def register_function(self, name: str, setup: Callable, teardown: Callable | None = None) -> None:
+    def register_function(
+        self, name: str, setup: Callable[..., Any], teardown: Callable[..., Any] | None = None
+    ) -> None:
         """Register the function."""
         self.register(Fixture(name, setup, teardown))
 

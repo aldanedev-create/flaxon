@@ -16,7 +16,7 @@ class HotReloader:
         self._mtime_cache: dict[str, float] = {}
         self._listeners: list[Callable[[str], None]] = []
         self._running = False
-        self._task = None
+        self._task: asyncio.Task[None] | None = None
 
     def watch(self) -> None:
         """Perform the watch operation for hot reloader."""
@@ -85,7 +85,7 @@ class HotReloadMiddleware:
     def __init__(self, app: Any, template_dir: str | Path, check_interval: float = 1.0) -> None:
         self.app = app
         self.reloader = HotReloader(template_dir, check_interval)
-        self._reload_task = None
+        self._reload_task: asyncio.Task[None] | None = None
 
     async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
         """Handle the supplied call using this object's configured behavior."""
@@ -108,7 +108,7 @@ class TemplateWatcher:
 
     def check_changes(self) -> list[str]:
         """Check the changes."""
-        changed = []
+        changed: list[Any] = []
 
         if not self.template_dir.exists():
             return changed

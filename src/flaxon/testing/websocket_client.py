@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlsplit
 
 
@@ -14,9 +14,9 @@ class WebSocketClient:
         self.app = app
         self.base_url = base_url.rstrip("/")
         self._socket = None
-        self._receive_queue: asyncio.Queue = asyncio.Queue()
-        self._send_queue: asyncio.Queue = asyncio.Queue()
-        self._task: asyncio.Task | None = None
+        self._receive_queue: asyncio.Queue[Any] = asyncio.Queue()
+        self._send_queue: asyncio.Queue[Any] = asyncio.Queue()
+        self._task: asyncio.Task[Any] | None = None
         self._closed = False
 
     async def connect(self, path: str, headers: dict[str, str] | None = None) -> None:
@@ -53,7 +53,7 @@ class WebSocketClient:
                 return {"type": "websocket.disconnect", "code": 1000}
 
             try:
-                return await self._send_queue.get()
+                return cast("dict[str, Any]", await self._send_queue.get())
             except asyncio.CancelledError:
                 return {"type": "websocket.disconnect", "code": 1000}
 
@@ -96,7 +96,7 @@ class WebSocketClient:
         message = await self._receive_queue.get()
         if message.get("type") == "websocket.disconnect":
             raise RuntimeError("WebSocket disconnected")
-        return message.get("text", "")
+        return cast("str", message.get("text", ""))
 
     async def receive_json(self) -> Any:
         """Receive the json."""

@@ -88,7 +88,7 @@ def filter_response(adapter: Any, value: Any) -> Any:
         if base_model is not None and isinstance(item, base_model):
             # Extract fields rather than invoke subclass serializers. Revalidation
             # must not accept an existing subclass instance unchanged.
-            result = {}
+            result: dict[Any, Any] = {}
             for name, info in type(item).model_fields.items():
                 if hasattr(item, name):
                     key = info.validation_alias or info.alias or name

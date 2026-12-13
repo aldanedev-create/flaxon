@@ -86,7 +86,7 @@ class PersistedQueriesExtension:
                 context["resolved_query"] = persisted_query
 
     @staticmethod
-    def _request_query_hash(data):
+    def _request_query_hash(data: Any) -> Any:
         extensions = data.get("extensions")
         if not isinstance(extensions, dict):
             return None

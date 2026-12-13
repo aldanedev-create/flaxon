@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_attribute, import_module
 
@@ -25,7 +25,7 @@ class MySQLAdapter(BaseAdapter):
         self.user = user
         self.password = password
         self.kwargs = kwargs
-        self._conn = None
+        self._conn: Any = None
 
     async def connect(self) -> None:
         """Open the configured connection."""
@@ -62,7 +62,7 @@ class MySQLAdapter(BaseAdapter):
 
         async with self._conn.cursor(dict_cursor_type) as cursor:
             await cursor.execute(query, args)
-            return await cursor.fetchone()
+            return cast("dict[str, Any] | None", await cursor.fetchone())
 
     async def fetch_all(self, query: str, *args: Any) -> list[dict[str, Any]]:
         """Fetch the all."""
@@ -70,7 +70,7 @@ class MySQLAdapter(BaseAdapter):
 
         async with self._conn.cursor(dict_cursor_type) as cursor:
             await cursor.execute(query, args)
-            return await cursor.fetchall()
+            return cast("list[dict[str, Any]]", await cursor.fetchall())
 
     async def fetch_val(self, query: str, *args: Any) -> Any:
         """Fetch the val."""

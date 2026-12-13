@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 
 class LoggingConfig:
@@ -42,7 +42,7 @@ class LoggingConfig:
     @property
     def level(self) -> int:
         """Read or update the configured minimum log level."""
-        return self._config["level"]
+        return cast("int", self._config["level"])
 
     @level.setter
     def level(self, value: int) -> None:
@@ -52,22 +52,22 @@ class LoggingConfig:
     @property
     def format(self) -> str:
         """Return the log record format string."""
-        return self._config["format"]
+        return cast("str", self._config["format"])
 
     @property
     def datefmt(self) -> str:
         """Return the timestamp format string."""
-        return self._config["datefmt"]
+        return cast("str", self._config["datefmt"])
 
     @property
     def propagate(self) -> bool:
         """Return whether records propagate to ancestor loggers."""
-        return self._config["propagate"]
+        return cast("bool", self._config["propagate"])
 
     @property
     def handlers(self) -> list[dict[str, Any]]:
         """Return this configuration's independent handler definitions."""
-        return self._config["handlers"]
+        return cast("list[dict[str, Any]]", self._config["handlers"])
 
     def add_handler(self, handler: dict[str, Any]) -> None:
         """Append a handler definition to this configuration."""
@@ -75,14 +75,14 @@ class LoggingConfig:
 
     def add_console_handler(self, level: int | None = None, formatter: str = "console") -> None:
         """Add a stream handler definition with optional level and formatter."""
-        handler = {"type": "console", "formatter": formatter}
+        handler: dict[str, Any] = {"type": "console", "formatter": formatter}
         if level is not None:
             handler["level"] = level
         self._config["handlers"].append(handler)
 
     def add_file_handler(self, filename: str, level: int | None = None, formatter: str = "console") -> None:
         """Add a file handler definition with optional level and formatter."""
-        handler = {"type": "file", "filename": filename, "formatter": formatter}
+        handler: dict[str, Any] = {"type": "file", "filename": filename, "formatter": formatter}
         if level is not None:
             handler["level"] = level
         self._config["handlers"].append(handler)

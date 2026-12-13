@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, cast
 
 
 class SessionSerializer:
@@ -17,7 +17,7 @@ class SessionSerializer:
     def decode(self, data: str) -> dict[str, Any]:
         """Perform the decode operation for session serializer."""
         try:
-            return json.loads(data)
+            return cast("dict[str, Any]", json.loads(data))
         except json.JSONDecodeError:
             return {}
 

@@ -88,7 +88,7 @@ class MigrationLoader:
 
     def load_migrations(self) -> list[Migration]:
         """Load the migrations."""
-        migrations = []
+        migrations: list[Any] = []
 
         if not Path(self.migration_dir).exists():
             Path(self.migration_dir).mkdir(parents=True, exist_ok=True)

@@ -4,6 +4,8 @@ from collections.abc import Callable
 from functools import wraps
 from typing import Any
 
+from flaxon._attrs import tag
+
 from .registry import default_registry
 
 
@@ -25,7 +27,7 @@ def admin_action(name: str | None = None) -> Callable[[Callable[..., Any]], Call
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             return func(*args, **kwargs)
 
-        wrapper._admin_action = name or func.__name__
+        tag(wrapper, _admin_action=name or func.__name__)
         return wrapper
 
     return decorator
@@ -39,8 +41,8 @@ def admin_display(header: str | None = None) -> Callable[[Callable[..., Any]], C
         def wrapper(*args: Any, **kwargs: Any) -> Any:
             return func(*args, **kwargs)
 
-        wrapper._admin_display = True
-        wrapper._admin_header = header or func.__name__.replace("_", " ").title()
+        tag(wrapper, _admin_display=True)
+        tag(wrapper, _admin_header=header or func.__name__.replace("_", " ").title())
         return wrapper
 
     return decorator

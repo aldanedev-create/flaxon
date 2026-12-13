@@ -61,7 +61,7 @@ class AdminCSRFMiddleware:
                     )
                     return
 
-            async def send_response(message):
+            async def send_response(message: Any) -> None:
                 if message.get("type") == "http.response.start" and self.cookie_name not in request.cookies:
                     headers = list(message.get("headers", []))
                     cookie = f"{self.cookie_name}={nonce}; Path={prefix}; HttpOnly; SameSite=Lax"

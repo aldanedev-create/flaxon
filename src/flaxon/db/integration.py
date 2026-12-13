@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
@@ -64,7 +65,7 @@ class Database:
         }
 
     @contextmanager
-    def bind(self):
+    def bind(self) -> Iterator[Any]:
         # Tortoise 1.1 uses a ContextVar. Set/reset with a local token rather than
         # sharing Context.__enter__'s token between concurrent ASGI requests.
         """Bind the supplied values to this object's context."""
@@ -87,13 +88,13 @@ class Database:
             await self.context.close_connections()
         self.initialized = False
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> Any:
         await self.initialize()
         self._binding = self.bind()
         self._binding.__enter__()
         return self
 
-    async def __aexit__(self, *args):
+    async def __aexit__(self, *args: Any) -> None:
         try:
             await self.close()
         finally:

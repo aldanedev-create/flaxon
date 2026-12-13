@@ -14,7 +14,7 @@ class MemoryBackend:
     def __init__(self) -> None:
         self._sessions: dict[str, tuple[Session, float]] = {}
         self._lock = asyncio.Lock()
-        self._cleanup_task: asyncio.Task | None = None
+        self._cleanup_task: asyncio.Task[Any] | None = None
         self._running = False
 
     async def start(self) -> None:

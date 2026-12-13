@@ -55,7 +55,7 @@ class SingletonProvider(Provider):
 class CallableProvider(Provider):
     """Provide a callable itself without invoking it."""
 
-    def __init__(self, callable_obj: Callable) -> None:
+    def __init__(self, callable_obj: Callable[..., Any]) -> None:
         self.callable_obj = callable_obj
 
     def get(self, container: Any) -> Any:

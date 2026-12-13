@@ -18,7 +18,7 @@ class GraphQLError(FlaxonError):
 
     def to_dict(self) -> dict[str, Any]:
         """Return a dictionary representation of the current value."""
-        result = {"message": self.message}
+        result: dict[str, Any] = {"message": self.message}
         if self.locations:
             result["locations"] = self.locations
         if self.path:

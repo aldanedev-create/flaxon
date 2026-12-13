@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import inspect
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_attribute
 
@@ -74,6 +74,7 @@ class AdminModel:
         elif actions:
             for action in actions:
                 action_name = getattr(action, "_admin_action", None) or getattr(action, "__name__", "action")
+                assert action_name is not None
                 self.actions[action_name] = action
 
     def get_name(self) -> str:
@@ -82,7 +83,7 @@ class AdminModel:
 
     def get_verbose_name(self) -> str:
         """Return the verbose name."""
-        return self.model.__name__
+        return cast("str", self.model.__name__)
 
     def get_verbose_name_plural(self) -> str:
         """Return the verbose name plural."""
@@ -187,7 +188,7 @@ class Registry:
 default_registry = Registry()
 
 
-async def evaluate_permission_hook(hook, user, target=None):
+async def evaluate_permission_hook(hook: Any, user: Any, target: Any = None) -> Any:
     """Support both model hooks (user) and object hooks (user, object)."""
     if hook is None:
         return True

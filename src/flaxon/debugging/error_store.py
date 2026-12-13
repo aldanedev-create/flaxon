@@ -54,7 +54,7 @@ class ErrorStore:
 
     def get_stats(self) -> dict[str, Any]:
         """Return the stats."""
-        types = {}
+        types: dict[Any, Any] = {}
         for error in self._errors.values():
             error_type = error.get("type", "Unknown")
             types[error_type] = types.get(error_type, 0) + 1

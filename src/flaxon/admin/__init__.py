@@ -1,4 +1,5 @@
 from __future__ import annotations
+from typing import Any
 
 from .actions import (
     BULK,
@@ -188,7 +189,7 @@ _MICROSERVICE_EXPORTS = {
 }
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> Any:
     if name in _MICROSERVICE_EXPORTS:
         microservices = import_attribute("flaxon.admin", "microservices")
 

@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import secrets
 import string
+from typing import cast
 
 from flaxon._imports import import_attribute
 
@@ -29,13 +30,13 @@ class PasswordHasher:
     def hash(self, password: str) -> str:
         """Perform the hash operation for password hasher."""
         if self._argon2 is not None:
-            return self._argon2.hash(password)
+            return cast("str", self._argon2.hash(password))
         salt = self._generate_salt()
         return self._hash_with_salt(password, salt)
 
     def verify(self, password: str, hashed: str) -> bool:
         """Verify an Argon2 or PBKDF2 hash without accepting malformed hashes."""
-        if not isinstance(password, str) or not isinstance(hashed, str):
+        if not isinstance(cast("object", password), str) or not isinstance(cast("object", hashed), str):
             return False
         if hashed.startswith("$argon2"):
             return self._verify_argon2(password, hashed)
@@ -43,10 +44,10 @@ class PasswordHasher:
             algorithm, iterations, salt, hash_value = hashed.split("$")
             if algorithm != "pbkdf2_sha256" or not salt:
                 return False
-            iterations = int(iterations)
-            if iterations < 1:
+            iteration_count = int(iterations)
+            if iteration_count < 1:
                 return False
-            new_hash = self._hash_raw(password, salt, iterations)
+            new_hash = self._hash_raw(password, salt, iteration_count)
             return hmac.compare_digest(new_hash, hash_value)
         except (ValueError, TypeError):
             return False
@@ -64,7 +65,7 @@ class PasswordHasher:
 
     def needs_rehash(self, hashed: str) -> bool:
         """Perform the needs rehash operation for password hasher."""
-        if not isinstance(hashed, str):
+        if not isinstance(cast("object", hashed), str):
             return True
         if hashed.startswith("$argon2"):
             if self._argon2 is None:

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlsplit
 
 from flaxon._imports import import_attribute
@@ -95,12 +95,12 @@ class MigrateCommand(Command):
         runner = migration_runner_type(db, migration_dir=args.migrations_dir)
 
         try:
-            return asyncio.run(self._execute_migrations(args, console, db, runner))
+            return cast("int", asyncio.run(self._execute_migrations(args, console, db, runner)))
         except Exception as exc:
             console.error(f"Migration failed: {exc}")
             return 1
 
-    async def _execute_migrations(self, args, console, db, runner):
+    async def _execute_migrations(self, args: Any, console: Any, db: Any, runner: Any) -> Any:
         await db.initialize()
         try:
             if args.status:
@@ -112,7 +112,7 @@ class MigrateCommand(Command):
             await db.close()
 
     @staticmethod
-    async def _show_status(console, runner):
+    async def _show_status(console: Any, runner: Any) -> Any:
         status = await runner.status()
         console.info(f"{status['applied_count']} applied, {status['pending_count']} pending")
         for m in status["migrations"]:
@@ -121,7 +121,7 @@ class MigrateCommand(Command):
         return 0
 
     @staticmethod
-    async def _migrate_up(args, console, runner):
+    async def _migrate_up(args: Any, console: Any, runner: Any) -> Any:
         status = await runner.status()
         pending = [m for m in status["migrations"] if not m["applied"]]
         if args.target:
@@ -145,7 +145,7 @@ class MigrateCommand(Command):
         return 0
 
     @staticmethod
-    async def _migrate_down(args, console, runner):
+    async def _migrate_down(args: Any, console: Any, runner: Any) -> Any:
         console.warning("This will rollback migrations!")
 
         if args.dry_run:

@@ -14,7 +14,7 @@ import time
 import urllib.parse
 import uuid
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 from flaxon.exceptions import Unauthorized
 
@@ -63,7 +63,7 @@ class WebSocketAuth:
         self.leeway = leeway
         self.token_header = token_header.lower().encode("latin-1")
 
-    def require_auth(self, func: Callable) -> Callable:
+    def require_auth(self, func: Callable[..., Any]) -> Callable[..., Any]:
         """Decorator to require authentication for a WebSocket endpoint.
 
         Args:
@@ -113,14 +113,14 @@ class WebSocketAuth:
                 if key.lower() == self.token_header:
                     auth = value.decode("latin-1")
                     if auth[:7].lower() == "bearer ":
-                        return auth[7:]
-                    return auth
+                        return cast("str | None", auth[7:])
+                    return cast("str | None", auth)
 
             query_string = scope.get("query_string", b"").decode("utf-8")
             if query_string and self.allow_query_token:
                 params = urllib.parse.parse_qs(query_string)
                 if "token" in params:
-                    return params["token"][0]
+                    return cast("str | None", params["token"][0])
 
         return None
 

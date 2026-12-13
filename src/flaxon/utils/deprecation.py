@@ -3,9 +3,9 @@ from __future__ import annotations
 import functools
 import warnings
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
-T = TypeVar("T")
+T = TypeVar("T", bound=Callable[..., Any])
 
 
 def deprecated(
@@ -26,7 +26,7 @@ def deprecated(
             warnings.warn(msg, DeprecationWarning, stacklevel=2)
             return func(*args, **kwargs)
 
-        return wrapper
+        return cast("T", wrapper)
 
     return decorator
 
@@ -51,7 +51,7 @@ def deprecated_parameter(
                 warnings.warn(msg, DeprecationWarning, stacklevel=2)
             return func(*args, **kwargs)
 
-        return wrapper
+        return cast("T", wrapper)
 
     return decorator
 

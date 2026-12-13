@@ -10,7 +10,7 @@ from .errors import FieldError
 class Validator:
     """Validator implementation for the validation subsystem."""
 
-    def __init__(self, func: Callable[[Any, Any], None], message: str | None = None) -> None:
+    def __init__(self, func: Callable[[Any, Any, str | None], None], message: str | None = None) -> None:
         self.func = func
         self.message = message
 

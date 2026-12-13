@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 
 class Reloader:
@@ -14,7 +15,7 @@ class Reloader:
         self.delay = delay
         self._mtimes: dict[str, float] = {}
         self._running = False
-        self._process: subprocess.Popen | None = None
+        self._process: subprocess.Popen[Any] | None = None
 
     def start_watching(self) -> None:
         """Perform the start watching operation for reloader."""

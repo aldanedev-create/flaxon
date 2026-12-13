@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 
 class CustomBackend:
@@ -50,8 +50,8 @@ class CustomBackend:
         if hasattr(self.backend, "exists"):
             result = self.backend.exists(key)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("bool", await result)
+            return cast("bool", result)
         raise NotImplementedError("Backend does not support exists")
 
     async def expire(self, key: str, ttl: int) -> None:
@@ -68,8 +68,8 @@ class CustomBackend:
         if hasattr(self.backend, "get_many"):
             result = self.backend.get_many(keys)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("dict[str, Any]", await result)
+            return cast("dict[str, Any]", result)
         result = {}
         for key in keys:
             value = await self.get(key)
@@ -102,8 +102,8 @@ class CustomBackend:
         if hasattr(self.backend, "increment"):
             result = self.backend.increment(key, amount)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("int", await result)
+            return cast("int", result)
         value = await self.get(key)
         new_value = amount if value is None else int(value) + amount
         await self.set(key, new_value)
@@ -114,6 +114,6 @@ class CustomBackend:
         if hasattr(self.backend, "decrement"):
             result = self.backend.decrement(key, amount)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("int", await result)
+            return cast("int", result)
         return await self.increment(key, -amount)

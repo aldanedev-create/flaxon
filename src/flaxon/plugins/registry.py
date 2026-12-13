@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import builtins
 from typing import Any
 
 from .plugin import Plugin
@@ -30,11 +31,11 @@ class PluginRegistry:
         """Perform the has operation for plugin registry."""
         return name in self._plugins
 
-    def list(self) -> list[str]:
+    def list(self) -> builtins.list[str]:
         """Return the matching entries."""
         return list(self._plugins.keys())
 
-    def get_all(self) -> list[Plugin]:
+    def get_all(self) -> builtins.list[Plugin]:
         """Return all matching stored entries."""
         return list(self._plugins.values())
 
@@ -52,5 +53,5 @@ class PluginRegistry:
     def __contains__(self, name: str) -> bool:
         return self.has(name)
 
-    def __iter__(self):
+    def __iter__(self) -> Any:
         return iter(self._plugins)

@@ -112,7 +112,9 @@ async def execute_selection_set(  # noqa: PLR0917 - preserve existing positional
     return result
 
 
-async def _execute_selected_field(selection, *, parent_type, parent_value, context, variables, schema):
+async def _execute_selected_field(
+    selection: Any, *, parent_type: Any, parent_value: Any, context: Any, variables: Any, schema: Any
+) -> Any:
     result = {}
     field_name = selection.field.name.value
     field_args = selection.field.arguments

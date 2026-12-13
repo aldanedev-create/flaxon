@@ -10,7 +10,7 @@ from __future__ import annotations
 import contextlib
 import inspect
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from flaxon.exceptions import DependencyError
 
@@ -185,7 +185,7 @@ class DependencyContainer:
         """
         for name, dep in self._dependencies.items():
             if dep.type and issubclass(dep.type, type_):
-                return self.resolve(name)
+                return cast("T", self.resolve(name))
 
         raise DependencyError(f"Dependency of type '{getattr(type_, '__name__', str(type_))}' not found")
 
@@ -234,7 +234,7 @@ class DependencyContainer:
 
 
 def inject_dependencies(
-    func: Callable,
+    func: Callable[..., Any],
     container: DependencyContainer,
     extra_params: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -283,7 +283,7 @@ def inject_dependencies(
     return params
 
 
-def with_dependencies(container: DependencyContainer) -> Callable:
+def with_dependencies(container: DependencyContainer) -> Callable[..., Any]:
     """
     Decorator to inject dependencies into a route.
 
@@ -302,7 +302,7 @@ def with_dependencies(container: DependencyContainer) -> Callable:
         ```
     """
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
             params = inject_dependencies(func, container, kwargs)
             if inspect.iscoroutinefunction(func):

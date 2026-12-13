@@ -7,7 +7,7 @@ This module provides middleware for handling proxy headers like X-Forwarded-*.
 from __future__ import annotations
 
 import ipaddress
-from typing import Any
+from typing import Any, cast
 
 from .base import Middleware
 
@@ -58,13 +58,13 @@ class ProxyHeadersMiddleware(Middleware):
     def _get_client_ip(self, scope: dict[str, Any]) -> str | None:
         client = scope.get("client")
         if client:
-            return client[0]
+            return cast("str | None", client[0])
         return None
 
     def _get_header(self, scope: dict[str, Any], name: str) -> str | None:
         for key, value in scope.get("headers", []):
             if key.lower() == name.lower().encode("latin-1"):
-                return value.decode("latin-1")
+                return cast("str | None", value.decode("latin-1"))
         return None
 
     def _get_forwarded_for(self, scope: dict[str, Any]) -> list[str]:
@@ -139,7 +139,7 @@ class ProxyHeadersMiddleware(Middleware):
 
         await self.app(scope, receive, send)
 
-    def _apply_forwarded_host(self, scope):
+    def _apply_forwarded_host(self, scope: Any) -> None:
         """Apply apply forwarded host."""
         host = self._get_forwarded_host(scope)
         if host:

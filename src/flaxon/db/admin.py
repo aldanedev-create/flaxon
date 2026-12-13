@@ -22,19 +22,32 @@ from tortoise.fields.relational import (
 from tortoise.models import Model
 from tortoise.transactions import in_transaction
 
+from flaxon._attrs import tag
 from flaxon._imports import import_attribute
 from flaxon.exceptions import BadRequest, Conflict, Forbidden, NotFound
 
 from .integration import optional_module
 
-admin_context = ContextVar("flaxon_admin_context", default=None)
+# (dashboard, user) while an Admin request is being handled, otherwise None.
+admin_context: ContextVar[tuple[Any, Any] | None] = ContextVar("flaxon_admin_context", default=None)
 
 
 class _TortoiseAdminAdapter:
     """Implement Admin operations using per-model adapter configuration."""
 
+    # Injected by the per-model subclass that configure_admin() generates.
+    registry: Any
+    _model: Any
+    _columns: Any
+    _relations: Any
+    _readonly: Any
+    _writable: Any
+    _options: Any
+    _search: Any
+    _filters: Any
+
     @classmethod
-    def _payload(cls, data):
+    def _payload(cls, data: Any) -> Any:
         unknown = (
             set(data)
             - set(cls._columns)
@@ -43,7 +56,7 @@ class _TortoiseAdminAdapter:
         )
         if unknown:
             raise BadRequest(f"Unknown model fields: {', '.join(sorted(unknown))}")
-        result = {}
+        result: dict[Any, Any] = {}
         for name, raw_value in data.items():
             value = raw_value
             if name not in cls._writable:
@@ -68,12 +81,12 @@ class _TortoiseAdminAdapter:
                 result[name] = value
             except (ValueError, TypeError, ValidationError) as exc:
                 error = BadRequest(f"Invalid value for {name}")
-                error.field_errors = {name: "Enter a valid value."}
+                tag(error, field_errors={name: "Enter a valid value."})
                 raise error from exc
         return result
 
     @staticmethod
-    def _boolean_value(value):
+    def _boolean_value(value: Any) -> Any:
         if not isinstance(value, str):
             return value
         if value.lower() not in {"true", "false", "1", "0", "on", "off"}:
@@ -81,18 +94,18 @@ class _TortoiseAdminAdapter:
         return value.lower() in {"true", "1", "on"}
 
     @classmethod
-    def transaction(cls):
+    def transaction(cls) -> Any:
         return in_transaction()
 
     @classmethod
-    async def version(cls, obj):
+    async def version(cls, obj: Any) -> Any:
         values = {name: getattr(obj, name, None) for name in cls._model._meta.fields_db_projection}
         for name in cls._relations:
             values[name] = sorted(str(row.pk) for row in await getattr(obj, name).all())
         return hashlib.sha256(json.dumps(values, sort_keys=True, default=str).encode()).hexdigest()
 
     @classmethod
-    async def authorize(cls, action, target):
+    async def authorize(cls, action: Any, target: Any) -> None:
         context = admin_context.get()
         if context is None:
             return
@@ -108,7 +121,7 @@ class _TortoiseAdminAdapter:
             raise Forbidden("This record operation is not permitted")
 
     @classmethod
-    async def visible_query(cls):
+    async def visible_query(cls) -> Any:
         query = cls._model.all()
         context = admin_context.get()
         hook = cls._options.get("queryset")
@@ -120,7 +133,7 @@ class _TortoiseAdminAdapter:
         return query
 
     @classmethod
-    async def related_rows(cls, field, needle=""):
+    async def related_rows(cls, field: Any, needle: str = "") -> Any:
         context = admin_context.get()
         if not context or cls.registry is None:
             raise Forbidden("Relationship selection requires an authenticated Admin request")
@@ -149,7 +162,7 @@ class _TortoiseAdminAdapter:
         )
 
     @classmethod
-    async def validate_relations(cls, data):
+    async def validate_relations(cls, data: Any) -> None:
         for name, field in {**cls._columns, **cls._relations}.items():
             if not isinstance(field, (ForeignKeyFieldInstance, ManyToManyFieldInstance)) or name not in data:
                 continue
@@ -170,7 +183,7 @@ class _TortoiseAdminAdapter:
                 raise Forbidden("A selected relationship is unavailable")
 
     @classmethod
-    async def save_relations(cls, obj, data):
+    async def save_relations(cls, obj: Any, data: Any) -> None:
         for name, field in cls._relations.items():
             if name in data:
                 values = json.loads(data[name] or "[]") if isinstance(data[name], str) else data[name]
@@ -180,8 +193,8 @@ class _TortoiseAdminAdapter:
                     await getattr(obj, name).add(*rows)
 
     @classmethod
-    async def inline_schema(cls, obj=None):
-        schema = {}
+    async def inline_schema(cls, obj: Any = None) -> Any:
+        schema: dict[Any, Any] = {}
         context = admin_context.get()
         if not context:
             return schema
@@ -218,7 +231,7 @@ class _TortoiseAdminAdapter:
         return schema
 
     @classmethod
-    async def save_inlines(cls, obj, data):
+    async def save_inlines(cls, obj: Any, data: Any) -> None:
         context = admin_context.get()
         for name, config in cls._options.get("inlines", {}).items():
             key = f"_inline_{name}"
@@ -242,7 +255,9 @@ class _TortoiseAdminAdapter:
                 )
 
     @classmethod
-    async def _save_inline_row(cls, obj, raw, *, config, registered, dashboard, user):
+    async def _save_inline_row(
+        cls, obj: Any, raw: Any, *, config: Any, registered: Any, dashboard: Any, user: Any
+    ) -> None:
         adapter = registered.model
         evaluate_permission_hook = import_attribute("flaxon.admin.registry", "evaluate_permission_hook")
         if not isinstance(raw, dict):
@@ -271,7 +286,7 @@ class _TortoiseAdminAdapter:
                 await adapter.create_instance(values)
 
     @classmethod
-    async def form_schema(cls):
+    async def form_schema(cls) -> Any:
         schema = {}
         for name, field in cls._columns.items():
             kind = "text"
@@ -315,8 +330,13 @@ class _TortoiseAdminAdapter:
 
     @classmethod
     async def query(  # noqa: C901, PLR0912 - query assembly
-        cls, q=None, page=1, per_page=25, query_params=None, _flaxon_filters=None
-    ):
+        cls,
+        q: Any = None,
+        page: int = 1,
+        per_page: int = 25,
+        query_params: Any = None,
+        _flaxon_filters: Any = None,
+    ) -> Any:
         query = await cls.visible_query()
         params = query_params or {}
         if q and cls._search:
@@ -376,7 +396,7 @@ class _TortoiseAdminAdapter:
         }
 
     @classmethod
-    async def get_instance(cls, object_id):
+    async def get_instance(cls, object_id: Any) -> Any:
         try:
             query = await cls.visible_query()
             obj = await query.get_or_none(pk=object_id)
@@ -387,7 +407,7 @@ class _TortoiseAdminAdapter:
         return obj
 
     @classmethod
-    async def create_instance(cls, data):
+    async def create_instance(cls, data: Any) -> Any:
         await cls.authorize("create", data)
         try:
             missing = {
@@ -401,7 +421,7 @@ class _TortoiseAdminAdapter:
             }
             if missing:
                 error = BadRequest("Complete the required fields.")
-                error.field_errors = missing
+                tag(error, field_errors=missing)
                 raise error
             await cls.validate_relations(data)
             async with in_transaction():
@@ -415,7 +435,7 @@ class _TortoiseAdminAdapter:
             raise BadRequest("Invalid model data; check required fields and values") from exc
 
     @classmethod
-    async def update_instance(cls, object_id, data, expected_version=None):
+    async def update_instance(cls, object_id: Any, data: Any, expected_version: Any = None) -> Any:
         obj = await cls.get_instance(object_id)
         await cls.authorize("update", obj)
         values = cls._payload(data)
@@ -453,7 +473,7 @@ class _TortoiseAdminAdapter:
         return obj
 
     @classmethod
-    async def deletion_preview(cls, object_id):
+    async def deletion_preview(cls, object_id: Any) -> Any:
         obj = await cls.get_instance(object_id)
         dependencies = []
         for name, field in cls._model._meta.fields_map.items():
@@ -478,7 +498,7 @@ class _TortoiseAdminAdapter:
         return dependencies
 
     @classmethod
-    async def authorize_cascade(cls, obj, visited=None):
+    async def authorize_cascade(cls, obj: Any, visited: Any = None) -> None:
         visited = visited if visited is not None else set()
         identity = (type(obj), str(obj.pk))
         if identity in visited:
@@ -518,7 +538,7 @@ class _TortoiseAdminAdapter:
                 await cls.authorize_cascade(child, visited)
 
     @classmethod
-    async def delete_instance(cls, object_id):
+    async def delete_instance(cls, object_id: Any) -> None:
         obj = await cls.get_instance(object_id)
         await cls.authorize("delete", obj)
         try:
@@ -530,18 +550,18 @@ class _TortoiseAdminAdapter:
             raise Conflict("This record is referenced by another record") from exc
 
     @classmethod
-    async def get_instances(cls):
+    async def get_instances(cls) -> Any:
         return await (await cls.visible_query())
 
     @classmethod
-    async def count(cls):
+    async def count(cls) -> Any:
         return await (await cls.visible_query()).count()
 
 
-def model_adapter(model: type[Model], options: dict[str, Any]):
+def model_adapter(model: type[Model], options: dict[str, Any]) -> Any:
     """Perform the model adapter operation for this subsystem."""
-    columns = {}
-    relations = {}
+    columns: dict[str, Any] = {}
+    relations: dict[str, Any] = {}
     readonly = set(options.get("readonly_fields") or [])
     for name, field in model._meta.fields_map.items():
         if isinstance(field, ManyToManyFieldInstance):
@@ -596,7 +616,7 @@ def model_adapter(model: type[Model], options: dict[str, Any]):
     )
 
 
-def register_project_models(app, registry):
+def register_project_models(app: Any, registry: Any) -> None:
     """Register the project models."""
     modules = ["admin"] if optional_module("admin") else []
     for module in getattr(app, "_orm_modules", []):
@@ -613,7 +633,7 @@ def register_project_models(app, registry):
         registrar(registry)
 
 
-def configure_admin(app):
+def configure_admin(app: Any) -> Any:
     """Configure durable staff Admin and CMS from the project's shared settings."""
     admin_config_type = import_attribute("flaxon.admin", "AdminConfig")
     admin_dashboard_type = import_attribute("flaxon.admin", "AdminDashboard")
@@ -628,7 +648,7 @@ def configure_admin(app):
     store = admin_store(settings)
     if hasattr(store, "close"):
 
-        async def close_store():
+        async def close_store() -> None:
             await asyncio.to_thread(store.close)
 
         app.on_shutdown(close_store)

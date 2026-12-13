@@ -10,6 +10,7 @@ without changing the existing model registry.
 from __future__ import annotations
 
 import asyncio
+import builtins
 import hashlib
 import json
 import secrets
@@ -19,7 +20,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 from urllib.parse import urlparse
 
 from flaxon.exceptions import BadRequest, Forbidden, NotFound
@@ -122,7 +123,7 @@ class ServiceRegistry:
         value = self._get("services", {}).get(name)
         return dict(value) if isinstance(value, dict) else None
 
-    def list(self) -> list[dict[str, Any]]:
+    def list(self) -> builtins.list[dict[str, Any]]:
         """Return the matching entries."""
         values = self._get("services", {})
         return sorted((dict(item) for item in values.values()), key=lambda item: item.get("name", ""))
@@ -141,13 +142,15 @@ class ServiceRegistry:
         self._mutate("instances", save, {})
         return raw
 
-    def instances(self, service: str | None = None) -> list[dict[str, Any]]:
+    def instances(self, service: str | None = None) -> builtins.list[dict[str, Any]]:
         """Perform the instances operation for service registry."""
         values = self._get("instances", {})
         result = [dict(item) for item in values.values()]
         return [item for item in result if service is None or item.get("service") == service]
 
-    def set_dependencies(self, service: str, dependencies: list[str]) -> list[dict[str, str]]:
+    def set_dependencies(
+        self, service: str, dependencies: builtins.list[str]
+    ) -> builtins.list[dict[str, str]]:
         """Set the dependencies."""
 
         def replace(values: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -157,7 +160,7 @@ class ServiceRegistry:
 
         return list(self._mutate("dependencies", replace, []))
 
-    def dependencies(self, service: str | None = None) -> list[dict[str, str]]:
+    def dependencies(self, service: str | None = None) -> builtins.list[dict[str, str]]:
         """Perform the dependencies operation for service registry."""
         values = self._get("dependencies", [])
         return [dict(item) for item in values if service is None or item.get("service") == service]
@@ -172,7 +175,7 @@ class ServiceTokenManager:
         self._memory: dict[str, dict[str, Any]] = {}
 
     def issue(
-        self, subject: str, scopes: list[str] | None = None, *, label: str = ""
+        self, subject: str, scopes: builtins.list[str] | None = None, *, label: str = ""
     ) -> tuple[str, dict[str, Any]]:
         """Perform the issue operation for service token manager."""
         token = "fxs_" + secrets.token_urlsafe(32)
@@ -209,7 +212,7 @@ class ServiceTokenManager:
             self.store.set(self.namespace, "tokens", records)
         return record
 
-    def list(self) -> list[dict[str, Any]]:
+    def list(self) -> builtins.list[dict[str, Any]]:
         """Return the matching entries."""
         records = self.store.get(self.namespace, "tokens", {}) if self.store else self._memory
         return [{"token_id": key[:16], **value} for key, value in (records or {}).items()]
@@ -268,7 +271,7 @@ class EventBus:
             self._memory = self._memory[-5000:]
         return event
 
-    def list(self, topic: str | None = None) -> list[dict[str, Any]]:
+    def list(self, topic: str | None = None) -> builtins.list[dict[str, Any]]:
         """Return the matching entries."""
         events = self.store.get(self.namespace, "outbox", []) if self.store else self._memory
         result = list(events or [])
@@ -284,7 +287,7 @@ class RemoteServiceError(RuntimeError):
 class _NoServiceRedirect(urllib.request.HTTPRedirectHandler):
     """Prevent service credentials from being forwarded to redirect targets."""
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: PLR0917 - stdlib redirect-handler signature
+    def redirect_request(self, req: Any, fp: Any, code: Any, msg: Any, headers: Any, newurl: Any) -> None:  # noqa: PLR0917 - stdlib redirect-handler signature
         return None
 
 
@@ -377,11 +380,13 @@ class RemoteModelAdapter:
     async def get_instances(self) -> list[dict[str, Any]]:
         """Return the instances."""
         payload = await self.client.get(f"/{self.resource}")
-        return payload.get("items", payload) if isinstance(payload, dict) else payload
+        return cast(
+            "list[dict[str, Any]]", payload.get("items", payload) if isinstance(payload, dict) else payload
+        )
 
     async def get_instance(self, object_id: str) -> dict[str, Any] | None:
         """Return the instance."""
-        return await self.client.get(f"/{self.resource}/{object_id}")
+        return cast("dict[str, Any] | None", await self.client.get(f"/{self.resource}/{object_id}"))
 
     async def create_instance(self, data: dict[str, Any]) -> Any:
         """Create the instance."""
@@ -540,18 +545,21 @@ class AdminControlPlane:
                 rows.extend(item if isinstance(item, dict) else {"value": item} for item in value)
         if not rows and isinstance(payload.get("records"), dict):
             rows = [{"key": key, "value": value} for key, value in payload["records"].items()]
-        return await self.dashboard.jinax.render_response(
-            "admin/control_plane.html",
-            {
-                "section": section,
-                "page_title": title,
-                "page_description": description,
-                "control_plane": self,
-                "snapshot": payload,
-                "rows": rows,
-                "models": self.dashboard.registry.get_all(),
-                "user": user,
-            },
+        return cast(
+            "Response",
+            await self.dashboard.jinax.render_response(
+                "admin/control_plane.html",
+                {
+                    "section": section,
+                    "page_title": title,
+                    "page_description": description,
+                    "control_plane": self,
+                    "snapshot": payload,
+                    "rows": rows,
+                    "models": self.dashboard.registry.get_all(),
+                    "user": user,
+                },
+            ),
         )
 
     async def new_service_page(self, request: Request) -> Response:
@@ -564,22 +572,25 @@ class AdminControlPlane:
         service = self.registry.get(service_name)
         if service is None:
             raise NotFound("Service not found.")
-        return await self.dashboard.jinax.render_response(
-            "admin/control_plane.html",
-            {
-                "section": "services",
-                "page_title": service.get("display_name", service_name),
-                "page_description": f"Service detail for {service_name}.",
-                "control_plane": self,
-                "snapshot": {
-                    "services": [service],
-                    "instances": self.registry.instances(service_name),
-                    "dependencies": self.registry.dependencies(service_name),
+        return cast(
+            "Response",
+            await self.dashboard.jinax.render_response(
+                "admin/control_plane.html",
+                {
+                    "section": "services",
+                    "page_title": service.get("display_name", service_name),
+                    "page_description": f"Service detail for {service_name}.",
+                    "control_plane": self,
+                    "snapshot": {
+                        "services": [service],
+                        "instances": self.registry.instances(service_name),
+                        "dependencies": self.registry.dependencies(service_name),
+                    },
+                    "rows": [*self.registry.instances(service_name)],
+                    "models": self.dashboard.registry.get_all(),
+                    "user": user,
                 },
-                "rows": [*self.registry.instances(service_name)],
-                "models": self.dashboard.registry.get_all(),
-                "user": user,
-            },
+            ),
         )
 
     async def access_page(self, request: Request, username: str) -> Response:
@@ -589,17 +600,20 @@ class AdminControlPlane:
         record = self.dashboard.auth.users.get(username)
         if record:
             access.update({"roles": record.get("roles", []), "permissions": record.get("permissions", [])})
-        return await self.dashboard.jinax.render_response(
-            "admin/control_plane.html",
-            {
-                "section": "permissions",
-                "page_title": f"Access: {username}",
-                "page_description": "Effective permissions for this Admin account.",
-                "control_plane": self,
-                "snapshot": access,
-                "models": self.dashboard.registry.get_all(),
-                "user": getattr(request, "user", None),
-            },
+        return cast(
+            "Response",
+            await self.dashboard.jinax.render_response(
+                "admin/control_plane.html",
+                {
+                    "section": "permissions",
+                    "page_title": f"Access: {username}",
+                    "page_description": "Effective permissions for this Admin account.",
+                    "control_plane": self,
+                    "snapshot": access,
+                    "models": self.dashboard.registry.get_all(),
+                    "user": getattr(request, "user", None),
+                },
+            ),
         )
 
     def _snapshot(self, section: str) -> dict[str, Any]:
@@ -619,9 +633,9 @@ class AdminControlPlane:
         if section in {"queues", "queues/dead", "schedules"}:
             jobs = self.dashboard.job_store.list() if self.dashboard.job_store else []
             return {"jobs": [job.to_dict() for job in jobs]}
-        return self._operational_snapshot(section, services)
+        return cast("dict[str, Any]", self._operational_snapshot(section, services))
 
-    def _operational_snapshot(self, section, services):
+    def _operational_snapshot(self, section: Any, services: Any) -> Any:
         if section == "audit":
             entries = (
                 self.dashboard.store.get("audit", "entries", [])
@@ -709,7 +723,7 @@ class AdminControlPlane:
             return self._snapshot("audit")
         return self._collection_resource_payload(resource)
 
-    def _collection_resource_payload(self, resource):
+    def _collection_resource_payload(self, resource: Any) -> Any:
         if resource in {"jobs", "queues", "schedules"}:
             return {
                 "items": [
@@ -740,8 +754,11 @@ class AdminControlPlane:
         ):
             raise Forbidden("CSRF token missing or invalid")
         if request.method == "GET":
-            return await self._read_resource(
-                resource, name=name, root=root, collection_name=collection_name, detail_id=detail_id
+            return cast(
+                "Response",
+                await self._read_resource(
+                    resource, name=name, root=root, collection_name=collection_name, detail_id=detail_id
+                ),
             )
         body = (
             await request.json()
@@ -749,7 +766,7 @@ class AdminControlPlane:
             else {}
         )
         body = body if isinstance(body, dict) else {}
-        handlers = {
+        handlers: dict[str, Any] = {
             "services": lambda: self._write_service(request, body, detail_id),
             "instances": lambda: JSONResponse(
                 self.registry.set_instance(str(body.get("service", "")), body), status_code=201
@@ -766,14 +783,17 @@ class AdminControlPlane:
             ),
         }
         if name in handlers:
-            return handlers[name]()
+            return cast("Response", handlers[name]())
         if collection_name in self.PERSISTED_COLLECTIONS:
-            return self._write_collection(
-                request, body, collection_name=collection_name, detail_id=detail_id, resource=resource
+            return cast(
+                "Response",
+                self._write_collection(
+                    request, body, collection_name=collection_name, detail_id=detail_id, resource=resource
+                ),
             )
         return JSONResponse({"accepted": True, "resource": resource, "payload": body}, status_code=202)
 
-    def _write_tokens(self, request, body, detail_id):
+    def _write_tokens(self, request: Any, body: Any, detail_id: Any) -> Any:
         if detail_id and request.method == "DELETE":
             return JSONResponse({"deleted": self.tokens.revoke(detail_id)})
         token, record = self.tokens.issue(
@@ -784,7 +804,7 @@ class AdminControlPlane:
         return JSONResponse({"token": token, **record}, status_code=201)
 
     @staticmethod
-    def _resource_permission(name):
+    def _resource_permission(name: Any) -> Any:
         permission = "admin.view_fleet"
         if name in {"services", "instances", "dependencies"}:
             permission = "admin.manage_services"
@@ -806,7 +826,9 @@ class AdminControlPlane:
             permission = "admin.view_audit"
         return permission
 
-    def _write_collection(self, request, body, *, collection_name, detail_id, resource):
+    def _write_collection(
+        self, request: Any, body: Any, *, collection_name: Any, detail_id: Any, resource: Any
+    ) -> Any:
         values = self._collection(collection_name)
         record_id = str(body.get("id") or secrets.token_hex(10))
         if detail_id:
@@ -829,7 +851,7 @@ class AdminControlPlane:
         self._save_collection(collection_name, values)
         return JSONResponse(body, status_code=201)
 
-    def _write_service(self, request, body, detail_id):
+    def _write_service(self, request: Any, body: Any, detail_id: Any) -> Any:
         if detail_id:
             if request.method == "DELETE":
                 return JSONResponse({"deleted": self.registry.unregister(detail_id)})
@@ -843,7 +865,9 @@ class AdminControlPlane:
         self.events.publish("ServiceRegistered", record)
         return JSONResponse(record, status_code=201)
 
-    async def _read_resource(self, resource, *, name, root, collection_name, detail_id):
+    async def _read_resource(
+        self, resource: Any, *, name: Any, root: Any, collection_name: Any, detail_id: Any
+    ) -> Any:
         if name == "overview":
             return JSONResponse(self._snapshot("status"))
         if name == "health":

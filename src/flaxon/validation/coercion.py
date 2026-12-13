@@ -4,7 +4,7 @@ import uuid
 from collections.abc import Callable
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 T = TypeVar("T")
 
@@ -24,12 +24,12 @@ class Coercer:
         if value is None:
             return None
         if target_type in self._coercers:
-            return self._coercers[target_type](value)
+            return cast("T | None", self._coercers[target_type](value))
         if isinstance(value, target_type):
             return value
         if hasattr(target_type, "__origin__"):
-            return value
-        return target_type(value)
+            return cast("T | None", value)
+        return cast("T | None", cast("Any", target_type)(value))
 
 
 _default_coercer = Coercer()
@@ -82,11 +82,11 @@ def coerce_bool(value: Any) -> bool:
     if isinstance(value, (int, float)):
         return bool(value)
     if isinstance(value, str):
-        return _coerce_bool_condition(value=value)
+        return cast("bool", _coerce_bool_condition(value=value))
     return bool(value)
 
 
-def _coerce_bool_condition(*, value):
+def _coerce_bool_condition(*, value: Any) -> Any:
     """Handle condition behavior for coerce bool."""
     normalized = value.lower().strip()
     if normalized in {"true", "1", "yes", "on", "enabled", "active"}:
@@ -96,7 +96,7 @@ def _coerce_bool_condition(*, value):
     return bool(value)
 
 
-def coerce_list(value: Any) -> list:
+def coerce_list(value: Any) -> list[Any]:
     """Coerce the list."""
     if value is None:
         return []

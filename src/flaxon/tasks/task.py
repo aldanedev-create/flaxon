@@ -27,13 +27,20 @@ class TaskStatus(StrEnum):
     TIMEOUT = "timeout"
 
 
+def detached_task_function(*args: Any, **kwargs: Any) -> Any:
+    """Stand-in for a task loaded from storage: resolve the real function through the task registry."""
+    raise RuntimeError(
+        "This task was loaded from storage without its function; it cannot be executed directly."
+    )
+
+
 class Task:
     """Execute a callable while recording status, retries, results, and errors."""
 
     def __init__(
         self,
         name: str,
-        func: Callable,
+        func: Callable[..., Any],
         *,
         args: tuple[Any, ...] = (),
         kwargs: dict[str, Any] | None = None,
@@ -93,7 +100,7 @@ class Task:
 
         except Exception as exc:
             self.error = str(exc)
-            if self.retry_policy and self.retry_policy.should_retry(self.retry_count, exc):
+            if self.retry_policy.should_retry(self.retry_count, exc):
                 self.status = TaskStatus.RETRY
                 self.retry_count += 1
                 await asyncio.sleep(self.retry_policy.get_delay(self.retry_count))
@@ -138,10 +145,10 @@ def task(
     timeout: int | None = None,
     queue: str = "default",
     priority: int = 0,
-) -> Callable:
+) -> Callable[..., Any]:
     """Decorate a callable to construct a configured Task object."""
 
-    def decorator(func: Callable) -> Task:
+    def decorator(func: Callable[..., Any]) -> Task:
         task_name = name or func.__name__
         return Task(
             name=task_name,

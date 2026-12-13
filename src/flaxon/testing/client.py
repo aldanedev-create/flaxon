@@ -4,7 +4,7 @@ import asyncio
 import contextlib
 import json
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlencode, urlsplit
 
 
@@ -159,7 +159,7 @@ class TestClient:
 
     def request(self, method: str, path: str, **kwargs: Any) -> TestResponse:
         """Perform the request operation for test client."""
-        return self._run(self.async_client.request(method, path, **kwargs))
+        return cast("TestResponse", self._run(self.async_client.request(method, path, **kwargs)))
 
     def close(self) -> None:
         """Release the resources held by this object."""

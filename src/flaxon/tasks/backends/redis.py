@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import json
 from datetime import datetime
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_module
 from flaxon.tasks.exceptions import TaskNotFoundError
 from flaxon.tasks.result import TaskResult
-from flaxon.tasks.task import Task, TaskStatus
+from flaxon.tasks.task import Task, TaskStatus, detached_task_function
 
 
 class RedisBackend:
@@ -22,9 +22,9 @@ class RedisBackend:
         self.redis_url = redis_url
         self.prefix = prefix
         self.ttl = ttl
-        self._client = None
-        self._pub = None
-        self._sub = None
+        self._client: Any = None
+        self._pub: Any = None
+        self._sub: Any = None
 
     async def connect(self) -> None:
         """Create a Redis client for task storage and queue operations."""
@@ -67,7 +67,7 @@ class RedisBackend:
             "queue": task.queue,
             "priority": task.priority,
             "retry_count": task.retry_count,
-            "created_at": task.created_at.isoformat() if task.created_at else None,
+            "created_at": task.created_at.isoformat(),
             "started_at": task.started_at.isoformat() if task.started_at else None,
             "completed_at": task.completed_at.isoformat() if task.completed_at else None,
             "error": task.error,
@@ -87,7 +87,7 @@ class RedisBackend:
         task_data = json.loads(data)
         task = Task(
             name=task_data["name"],
-            func=None,
+            func=detached_task_function,
             queue=task_data["queue"],
             priority=task_data["priority"],
         )
@@ -160,9 +160,9 @@ class RedisBackend:
         if timeout > 0:
             result = await self._client.brpop(self._queue_key(queue), timeout)
             if result:
-                return result[1]
+                return cast("str | None", result[1])
             return None
-        return await self._client.rpop(self._queue_key(queue))
+        return cast("str | None", await self._client.rpop(self._queue_key(queue)))
 
     async def clear_queue(self, queue: str) -> None:
         """Remove the named Redis queue."""
@@ -170,7 +170,7 @@ class RedisBackend:
 
     async def queue_size(self, queue: str) -> int:
         """Return the number of identifiers in the named Redis queue."""
-        return await self._client.llen(self._queue_key(queue))
+        return cast("int", await self._client.llen(self._queue_key(queue)))
 
     async def publish(self, channel: str, message: Any) -> None:
         """Publish a task event on a Redis channel."""

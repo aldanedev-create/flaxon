@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 
 class AsyncRenderer:
@@ -15,7 +15,7 @@ class AsyncRenderer:
         """Render the requested content using the supplied context."""
         template = self.environment.get_template(template_name)
         if hasattr(template, "render_async"):
-            return await template.render_async(**context)
+            return cast("str", await template.render_async(**context))
         loop = asyncio.get_running_loop()
         return await loop.run_in_executor(None, template.render, context)
 
@@ -23,7 +23,7 @@ class AsyncRenderer:
         """Render the string."""
         template = self.environment.from_string(source)
         if hasattr(template, "render_async"):
-            return await template.render_async(**context)
+            return cast("str", await template.render_async(**context))
         loop = asyncio.get_running_loop()
         return await loop.run_in_executor(None, template.render, context)
 
@@ -36,7 +36,7 @@ class AsyncRenderer:
 class AsyncFilter:
     """Async filter implementation for the jinax subsystem."""
 
-    def __init__(self, func: Callable) -> None:
+    def __init__(self, func: Callable[..., Any]) -> None:
         self.func = func
 
     async def apply(self, value: Any, *args: Any, **kwargs: Any) -> Any:
@@ -50,7 +50,7 @@ class AsyncFilter:
 class AsyncFunction:
     """Async function implementation for the jinax subsystem."""
 
-    def __init__(self, func: Callable) -> None:
+    def __init__(self, func: Callable[..., Any]) -> None:
         """Perform the   init   operation for async function."""
         self.func = func
 
@@ -62,15 +62,15 @@ class AsyncFunction:
         return await loop.run_in_executor(None, self.func, *args, **kwargs)
 
 
-def async_render(func: Callable) -> Callable:
+def async_render(func: Callable[..., Any]) -> Callable[..., Any]:
     """Perform the async render operation for this subsystem."""
 
     async def wrapper(*args: Any, **kwargs: Any) -> str:
         """Perform the wrapper operation for this subsystem."""
         result = func(*args, **kwargs)
         if asyncio.iscoroutine(result):
-            return await result
-        return result
+            return cast("str", await result)
+        return cast("str", result)
 
     return wrapper
 

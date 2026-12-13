@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import builtins
+from collections.abc import Callable
 from typing import Any
 
 
@@ -11,7 +12,7 @@ class Sandbox:
     def __init__(self, allowed_modules: list[str] | None = None) -> None:
         self.allowed_modules = allowed_modules or []
         self._restricted_globals = self._create_restricted_globals()
-        self._node_handlers = {
+        self._node_handlers: dict[type[ast.AST], Callable[[Any, dict[str, Any]], Any]] = {
             ast.Constant: self._evaluate_constant,
             ast.Name: self._evaluate_name,
             ast.List: self._evaluate_list,
@@ -113,40 +114,42 @@ class Sandbox:
             raise ValueError(f"Unsupported expression: {type(node).__name__}")
         return handler(node, context)
 
-    def _evaluate_constant(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_constant(self, node: ast.Constant, context: dict[str, Any]) -> Any:
         """Evaluate an approved Constant expression."""
         return node.value
 
-    def _evaluate_name(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_name(self, node: ast.Name, context: dict[str, Any]) -> Any:
         """Evaluate an approved Name expression."""
         return self._evaluate_node_name(context=context, node=node)
 
-    def _evaluate_list(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_list(self, node: ast.List, context: dict[str, Any]) -> Any:
         """Evaluate an approved List expression."""
         return [self._evaluate_node(element, context) for element in node.elts]
 
-    def _evaluate_tuple(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_tuple(self, node: ast.Tuple, context: dict[str, Any]) -> Any:
         """Evaluate an approved Tuple expression."""
         return tuple(self._evaluate_node(element, context) for element in node.elts)
 
-    def _evaluate_set(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_set(self, node: ast.Set, context: dict[str, Any]) -> Any:
         """Evaluate an approved Set expression."""
         return {self._evaluate_node(element, context) for element in node.elts}
 
-    def _evaluate_dict(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_dict(self, node: ast.Dict, context: dict[str, Any]) -> Any:
         """Evaluate an approved Dict expression."""
-        return {
-            self._evaluate_node(key, context): self._evaluate_node(value, context)
-            for key, value in zip(node.keys, node.values, strict=True)
-        }
+        result: dict[Any, Any] = {}
+        for key, value in zip(node.keys, node.values, strict=True):
+            if key is None:  # ``{**other}`` unpacking is not an approved expression
+                raise ValueError("Unsupported expression: dict unpacking")
+            result[self._evaluate_node(key, context)] = self._evaluate_node(value, context)
+        return result
 
-    def _evaluate_subscript(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_subscript(self, node: ast.Subscript, context: dict[str, Any]) -> Any:
         """Evaluate an approved Subscript expression."""
         value = self._evaluate_node(node.value, context)
         index = self._evaluate_node(node.slice, context)
         return value[index]
 
-    def _evaluate_attribute(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_attribute(self, node: ast.Attribute, context: dict[str, Any]) -> Any:
         """Evaluate an approved Attribute expression."""
         if node.attr.startswith("_"):
             raise ValueError("Private attributes are not allowed")
@@ -155,7 +158,7 @@ class Sandbox:
             raise ValueError("Attribute access is only supported for mappings")
         return value[node.attr]
 
-    def _evaluate_unaryop(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_unaryop(self, node: ast.UnaryOp, context: dict[str, Any]) -> Any:
         """Evaluate an approved UnaryOp expression."""
         value = self._evaluate_node(node.operand, context)
         if isinstance(node.op, ast.Not):
@@ -166,11 +169,11 @@ class Sandbox:
             return +value
         raise ValueError("Unsupported unary operation")
 
-    def _evaluate_binop(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_binop(self, node: ast.BinOp, context: dict[str, Any]) -> Any:
         """Evaluate an approved BinOp expression."""
         return self._evaluate_node_binop(context=context, node=node)
 
-    def _evaluate_boolop(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_boolop(self, node: ast.BoolOp, context: dict[str, Any]) -> Any:
         """Evaluate an approved BoolOp expression."""
         values = [self._evaluate_node(value, context) for value in node.values]
         if isinstance(node.op, ast.And):
@@ -179,10 +182,10 @@ class Sandbox:
             return any(values)
         raise ValueError("Unsupported boolean operation")
 
-    def _evaluate_compare(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_compare(self, node: ast.Compare, context: dict[str, Any]) -> Any:
         """Evaluate an approved Compare expression."""
         left = self._evaluate_node(node.left, context)
-        comparisons = {
+        comparisons: dict[type[ast.cmpop], Callable[[Any, Any], bool]] = {
             ast.Eq: lambda a, b: a == b,
             ast.NotEq: lambda a, b: a != b,
             ast.Lt: lambda a, b: a < b,
@@ -204,11 +207,11 @@ class Sandbox:
             left = right
         return True
 
-    def _evaluate_call(self, node: ast.AST, context: dict[str, Any]) -> Any:
+    def _evaluate_call(self, node: ast.Call, context: dict[str, Any]) -> Any:
         """Evaluate an approved Call expression."""
         return self._evaluate_node_call(context=context, node=node)
 
-    def _evaluate_node_name(self, *, context, node):
+    def _evaluate_node_name(self, *, context: Any, node: Any) -> Any:
         """Handle name behavior for  evaluate node."""
         if node.id.startswith("_"):
             raise ValueError("Private names are not allowed")
@@ -219,11 +222,11 @@ class Sandbox:
             raise ValueError(f"Unknown name: {node.id}")
         return value
 
-    def _evaluate_node_binop(self, *, context, node):
+    def _evaluate_node_binop(self, *, context: Any, node: Any) -> Any:
         """Handle binop behavior for  evaluate node."""
         left = self._evaluate_node(node.left, context)
         right = self._evaluate_node(node.right, context)
-        operations = {
+        operations: dict[type[ast.operator], Callable[[], Any]] = {
             ast.Add: lambda: left + right,
             ast.Sub: lambda: left - right,
             ast.Mult: lambda: left * right,
@@ -237,7 +240,7 @@ class Sandbox:
                 return handler()
         raise ValueError("Unsupported binary operation")
 
-    def _evaluate_node_call(self, *, context, node):
+    def _evaluate_node_call(self, *, context: Any, node: Any) -> Any:
         """Handle call behavior for  evaluate node."""
         if not isinstance(node.func, ast.Name):
             raise ValueError("Only approved functions may be called")

@@ -80,17 +80,17 @@ class Container:
         """Remove providers or local instances owned by this container."""
         self._providers.clear()
 
-    def resolve(self, func: Callable) -> dict[str, Any]:
+    def resolve(self, func: Callable[..., Any]) -> dict[str, Any]:
         """Resolve registered dependencies for a callable's parameters."""
         return self._resolver.resolve(func)
 
-    def call(self, func: Callable, *args: Any, **kwargs: Any) -> Any:
+    def call(self, func: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         """Call a function with resolved dependencies and explicit keyword overrides."""
         params = self._resolver.resolve(func)
         params.update(kwargs)
         return func(*args, **params)
 
-    async def call_async(self, func: Callable, *args: Any, **kwargs: Any) -> Any:
+    async def call_async(self, func: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         """Call a function with resolved dependencies and await an awaitable result."""
         params = self._resolver.resolve(func)
         params.update(kwargs)

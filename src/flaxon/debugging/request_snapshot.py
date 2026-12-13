@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import time
-from typing import Any
+from typing import Any, cast
 
 
 class RequestSnapshot:
@@ -41,13 +41,13 @@ class RequestSnapshot:
 
     def _capture_client(self) -> tuple[str, int] | None:
         if hasattr(self.request, "client"):
-            return self.request.client
+            return cast("tuple[str, int] | None", self.request.client)
         return None
 
     def _capture_body(self) -> str | None:
         if hasattr(self.request, "_body") and self.request._body:
             try:
-                return self.request._body[:1000].decode("utf-8")
+                return cast("str | None", self.request._body[:1000].decode("utf-8"))
             except UnicodeDecodeError:
                 return "<binary data>"
         return None

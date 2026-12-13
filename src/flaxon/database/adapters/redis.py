@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Any
+import builtins
+from typing import Any, cast
 
 from flaxon._imports import import_module
 
@@ -25,7 +26,7 @@ class RedisAdapter(BaseAdapter):
         self.password = password
         self.decode_responses = decode_responses
         self.kwargs = kwargs
-        self._client = None
+        self._client: Any = None
 
     async def connect(self) -> None:
         """Open the configured connection."""
@@ -90,11 +91,11 @@ class RedisAdapter(BaseAdapter):
 
     async def incr(self, key: str) -> int:
         """Perform the incr operation for redis adapter."""
-        return await self._client.incr(key)
+        return cast("int", await self._client.incr(key))
 
     async def decr(self, key: str) -> int:
         """Perform the decr operation for redis adapter."""
-        return await self._client.decr(key)
+        return cast("int", await self._client.decr(key))
 
     async def hset(self, key: str, field: str, value: Any) -> None:
         """Perform the hset operation for redis adapter."""
@@ -106,7 +107,7 @@ class RedisAdapter(BaseAdapter):
 
     async def hgetall(self, key: str) -> dict[str, Any]:
         """Perform the hgetall operation for redis adapter."""
-        return await self._client.hgetall(key)
+        return cast("dict[str, Any]", await self._client.hgetall(key))
 
     async def lpush(self, key: str, *values: Any) -> None:
         """Perform the lpush operation for redis adapter."""
@@ -126,7 +127,7 @@ class RedisAdapter(BaseAdapter):
 
     async def lrange(self, key: str, start: int, stop: int) -> list[Any]:
         """Perform the lrange operation for redis adapter."""
-        return await self._client.lrange(key, start, stop)
+        return cast("list[Any]", await self._client.lrange(key, start, stop))
 
     async def sadd(self, key: str, *values: Any) -> None:
         """Perform the sadd operation for redis adapter."""
@@ -136,9 +137,9 @@ class RedisAdapter(BaseAdapter):
         """Perform the srem operation for redis adapter."""
         await self._client.srem(key, *values)
 
-    async def smembers(self, key: str) -> set[Any]:
+    async def smembers(self, key: str) -> builtins.set[Any]:
         """Perform the smembers operation for redis adapter."""
-        return await self._client.smembers(key)
+        return cast("set[Any]", await self._client.smembers(key))
 
     async def begin(self) -> None:
         """Perform the begin operation for redis adapter."""

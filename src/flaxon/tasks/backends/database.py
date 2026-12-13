@@ -6,7 +6,7 @@ from typing import Any
 from flaxon.database.sql import statement
 from flaxon.tasks.exceptions import TaskNotFoundError
 from flaxon.tasks.result import TaskResult
-from flaxon.tasks.task import Task, TaskStatus
+from flaxon.tasks.task import Task, TaskStatus, detached_task_function
 
 
 class DatabaseBackend:
@@ -90,7 +90,7 @@ class DatabaseBackend:
 
         task = Task(
             name=row["name"],
-            func=None,
+            func=detached_task_function,
             queue=row["queue"],
             priority=row["priority"],
         )
@@ -183,7 +183,7 @@ class DatabaseBackend:
         for row in rows:
             task = Task(
                 name=row["name"],
-                func=None,
+                func=detached_task_function,
                 queue=row["queue"],
                 priority=row["priority"],
             )

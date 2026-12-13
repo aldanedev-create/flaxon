@@ -95,8 +95,8 @@ class EventDispatcher:
         return results
 
     @staticmethod
-    def _log_task_exception(event_name: str):
-        def callback(task: asyncio.Task) -> None:
+    def _log_task_exception(event_name: str) -> Any:
+        def callback(task: asyncio.Task[Any]) -> None:
             if task.cancelled():
                 return
             exc = task.exception()

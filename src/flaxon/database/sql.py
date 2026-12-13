@@ -5,14 +5,14 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
 def identifier(value: str) -> str:
     """Validate a simple table or column identifier; never accept SQL expressions."""
-    if not isinstance(value, str) or _IDENTIFIER.fullmatch(value) is None:
+    if not isinstance(cast("object", value), str) or _IDENTIFIER.fullmatch(value) is None:
         raise ValueError(f"Invalid SQL identifier: {value!r}")
     return value
 

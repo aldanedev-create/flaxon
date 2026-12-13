@@ -99,8 +99,8 @@ command no longer stops because `src.flaxon.exceptions` and `flaxon.exceptions`
 are discovered as different modules.
 
 ```bash
-python scripts/typecheck.py        # Required core gate
-python scripts/typecheck.py --full # Report wider debt; currently fails
+python scripts/typecheck.py        # Required gate: the whole package, strict, no errors
+python scripts/typecheck.py --core # Faster pass over the core modules only
 ```
 
 The strict core gate grew from three to 11 modules: route preparation,

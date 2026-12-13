@@ -20,7 +20,7 @@ class Scheduler:
         self.queue = queue
         self._scheduled_tasks: list[dict[str, Any]] = []
         self._running = False
-        self._scheduler_task: asyncio.Task | None = None
+        self._scheduler_task: asyncio.Task[Any] | None = None
 
     def schedule(
         self,
@@ -86,10 +86,10 @@ def scheduled_task(
     delay: int | None = None,
     at: datetime.datetime | None = None,
     queue: str = "default",
-) -> Callable:
+) -> Callable[..., Any]:
     """Wrap an async callable; actual scheduling uses Scheduler.schedule."""
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
             return await func(*args, **kwargs)
 

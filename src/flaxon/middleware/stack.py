@@ -109,9 +109,9 @@ class MiddlewareChain:
             app: The base ASGI application.
         """
         self.app = app
-        self._middleware: list[Callable] = []
+        self._middleware: list[Callable[..., Any]] = []
 
-    def add(self, middleware: Callable) -> None:
+    def add(self, middleware: Callable[..., Any]) -> None:
         """
         Add middleware to the chain.
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, cast
 from urllib.parse import parse_qs
 
 from flaxon._imports import import_attribute
@@ -29,6 +29,15 @@ class Request:
         self.user = scope.get("user")
         self._body: bytes | None = None
         self._session = None if getattr(self.app, "sessions", None) is not None else scope.get("session")
+
+    @property
+    def client(self) -> tuple[str, int] | None:
+        """Return the connected peer as ``(host, port)``, or ``None`` when the server did not provide it."""
+        client = self.scope.get("client")
+        if not client:
+            return None
+        host, port = client[0], client[1]
+        return str(host), int(port)
 
     @property
     def headers(self) -> Headers:
@@ -151,4 +160,4 @@ class Request:
         """Render a startup-compiled Teloce HTML component as an SPA shell."""
         if self.app is None or self.app.teloce is None:
             raise RuntimeError("Teloce is not configured; call app.use_teloce() first")
-        return self.app.teloce.render(entry, context, title=title, meta=meta, ssr=ssr)
+        return cast("HTMLResponse", self.app.teloce.render(entry, context, title=title, meta=meta, ssr=ssr))

@@ -8,7 +8,7 @@ import types
 import typing
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, cast
 from uuid import UUID
 
 from flaxon._imports import import_attribute
@@ -134,7 +134,7 @@ class OpenAPIGenerator:
             self.add_path(openapi_path, method, operation)
 
     @staticmethod
-    def _apply_route_metadata(operation, route, *, summary, description):
+    def _apply_route_metadata(operation: Any, route: Any, *, summary: Any, description: Any) -> None:
         if summary:
             operation["summary"] = summary
         if description:
@@ -150,7 +150,7 @@ class OpenAPIGenerator:
         if route.security is not None:
             operation["security"] = route.security
 
-    def _route_parameters(self, route, signature, hints):
+    def _route_parameters(self, route: Any, signature: Any, hints: Any) -> Any:
 
         parameters: list[dict[str, Any]] = []
         converter_types = {
@@ -171,9 +171,9 @@ class OpenAPIGenerator:
                 parameter["schema"]["format"] = "uuid"
             parameters.append(parameter)
 
-        for name, parameter in signature.parameters.items():
-            declaration = parameter.default
-            annotation = hints.get(name, parameter.annotation)
+        for name, signature_parameter in signature.parameters.items():
+            declaration = signature_parameter.default
+            annotation = hints.get(name, signature_parameter.annotation)
             if not isinstance(declaration, Query):
                 path_names = {item[0] for item in getattr(route, "parameters", [])}
                 if (
@@ -182,9 +182,13 @@ class OpenAPIGenerator:
                     or not is_scalar_query(annotation)
                 ):
                     continue
-                default = MISSING if parameter.default is inspect.Parameter.empty else parameter.default
+                default = (
+                    MISSING
+                    if signature_parameter.default is inspect.Parameter.empty
+                    else signature_parameter.default
+                )
                 declaration = Query(default=default)
-            query_schema = self._schema_for_annotation(hints.get(name, parameter.annotation))
+            query_schema = self._schema_for_annotation(hints.get(name, signature_parameter.annotation))
             if query_schema == {}:
                 query_schema = {"type": "string"}
             self._apply_query_constraints(query_schema, declaration)
@@ -202,7 +206,7 @@ class OpenAPIGenerator:
         return parameters
 
     @staticmethod
-    def _apply_query_constraints(query_schema, declaration):
+    def _apply_query_constraints(query_schema: Any, declaration: Any) -> None:
         if declaration.default is not MISSING:
             query_schema["default"] = declaration.default
         if declaration.ge is not None:
@@ -244,7 +248,7 @@ class OpenAPIGenerator:
                 "flaxon.integrations.pydantic", "is_pydantic_model_type"
             )
 
-            return is_pydantic_model_type(annotation)
+            return cast("bool", is_pydantic_model_type(annotation))
         except ImportError:
             return False
 
@@ -258,7 +262,7 @@ class OpenAPIGenerator:
             return self._generic_annotation_schema(origin, typing.get_args(annotation))
         if not isinstance(annotation, type):
             return {}
-        schemas = {
+        schemas: dict[Any, dict[str, Any]] = {
             list: {"type": "array", "items": {}},
             tuple: {"type": "array", "items": {}},
             set: {"type": "array", "items": {}},
@@ -289,7 +293,9 @@ class OpenAPIGenerator:
             }
         if origin is typing.Literal:
             values = list(args)
-            schema = self._schema_for_annotation(type(values[0])) if values else {"type": "string"}
+            schema: dict[str, Any] = (
+                self._schema_for_annotation(type(values[0])) if values else {"type": "string"}
+            )
             schema["enum"] = values
             return schema
         return {}

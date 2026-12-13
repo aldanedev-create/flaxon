@@ -52,11 +52,11 @@ class RoutesCommand(Command):
         if args.format == "json":
             output = json.dumps({"routes": rows}, indent=2)
         elif args.format == "csv":
-            output = io.StringIO()
-            writer = csv.writer(output)
+            buffer = io.StringIO()
+            writer = csv.writer(buffer)
             writer.writerow(["Method", "Path", "Name"])
             writer.writerows(rows)
-            output = output.getvalue()
+            output = buffer.getvalue()
         else:
             if rows:
                 console.table(["Method", "Path", "Name"], rows)

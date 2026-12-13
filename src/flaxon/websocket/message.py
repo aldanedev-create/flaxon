@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any
+from typing import Any, cast
 
 
 class MessageType(Enum):
@@ -99,9 +99,9 @@ class Message:
     def as_text(self) -> str:
         """Get the message as text."""
         if self.type == MessageType.TEXT:
-            return self.data
+            return cast("str", self.data)
         if self.type == MessageType.BINARY:
-            return self.data.decode("utf-8")
+            return cast("str", self.data.decode("utf-8"))
         if self.type == MessageType.JSON:
             return json.dumps(self.data)
         raise ValueError(f"Cannot convert {self.type} to text")
@@ -109,9 +109,9 @@ class Message:
     def as_bytes(self) -> bytes:
         """Get the message as bytes."""
         if self.type == MessageType.BINARY:
-            return self.data
+            return cast("bytes", self.data)
         if self.type == MessageType.TEXT:
-            return self.data.encode("utf-8")
+            return cast("bytes", self.data.encode("utf-8"))
         if self.type == MessageType.JSON:
             return json.dumps(self.data).encode("utf-8")
         raise ValueError(f"Cannot convert {self.type} to bytes")

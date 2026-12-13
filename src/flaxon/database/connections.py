@@ -130,7 +130,7 @@ class PostgresConnection(DatabaseConnection):
         self.user = user
         self.password = password
         self.kwargs = kwargs
-        self._conn = None
+        self._conn: Any = None
 
     async def connect(self) -> None:
         """Open the configured connection."""
@@ -182,7 +182,7 @@ class SQLiteConnection(DatabaseConnection):
         """Perform the   init   operation for sqlite connection."""
         self.database = database
         self.kwargs = kwargs
-        self._conn = None
+        self._conn: Any = None
 
     async def connect(self) -> None:
         """Open the configured connection."""

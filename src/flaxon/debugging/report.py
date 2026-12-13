@@ -35,8 +35,8 @@ class ReportGenerator:
 
     def generate_summary_report(self, errors: list[dict[str, Any]]) -> dict[str, Any]:
         """Generate the summary report."""
-        types = {}
-        paths = {}
+        types: dict[Any, Any] = {}
+        paths: dict[Any, Any] = {}
 
         for error in errors:
             error_type = error.get("type", "Unknown")

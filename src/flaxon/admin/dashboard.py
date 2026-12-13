@@ -13,7 +13,7 @@ import time
 from contextvars import ContextVar
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_attribute, import_module
 from flaxon.exceptions import BadRequest, Forbidden, NotFound, PayloadTooLarge
@@ -98,7 +98,7 @@ class AdminDashboard:
         cookie_secure: bool | None = None,
         session_bound_csrf: bool = False,
     ) -> None:
-        self._navigation_user = ContextVar("flaxon_admin_navigation_user", default=None)
+        self._navigation_user: ContextVar[Any] = ContextVar("flaxon_admin_navigation_user", default=None)
         self.app = app
         self.config = config or AdminConfig()
         self.url_prefix = url_prefix.rstrip("/")
@@ -218,7 +218,9 @@ class AdminDashboard:
 
             self.control_plane = admin_control_plane_type(self)
 
-    def _configure_broadcaster(self, *, redis_url, redis_protocol, redis_max_connections):
+    def _configure_broadcaster(
+        self, *, redis_url: Any, redis_protocol: Any, redis_max_connections: Any
+    ) -> None:
         if redis_url and hasattr(self.app, "websocket_manager"):
             redis_broadcaster_type = import_attribute("flaxon.websocket.redis_backend", "RedisBroadcaster")
 
@@ -230,14 +232,16 @@ class AdminDashboard:
             )
             self.app.on_shutdown(self.app.websocket_manager.close_broadcaster)
 
-    def _initialize_media_records(self, upload_dir):
+    def _initialize_media_records(self, upload_dir: Any) -> None:
         self.media = FileStorage(upload_dir)
         self.media_metadata: dict[str, dict[str, Any]] = (
             self.store.get("media", "metadata", {}) if self.store else {}
         ) or {}
         self.media_folders: list[str] = (self.store.get("media", "folders", []) if self.store else []) or []
 
-    def _initialize_background_state(self, *, redis_url, redis_protocol, redis_max_connections):
+    def _initialize_background_state(
+        self, *, redis_url: Any, redis_protocol: Any, redis_max_connections: Any
+    ) -> None:
         self._thumbnail_tasks: set[asyncio.Task[Any]] = set()
         self._job_worker_task: asyncio.Task[Any] | None = None
         self._auth_rate_redis: Any = None
@@ -249,14 +253,14 @@ class AdminDashboard:
     def _configure_media(
         self,
         *,
-        max_upload_size,
-        allowed_upload_types,
-        media_storage,
-        thumbnail_sync_limit,
-        media_scanner,
-        media_retention_days,
-        max_image_dimensions,
-    ):
+        max_upload_size: Any,
+        allowed_upload_types: Any,
+        media_storage: Any,
+        thumbnail_sync_limit: Any,
+        media_scanner: Any,
+        media_retention_days: Any,
+        max_image_dimensions: Any,
+    ) -> None:
         self.max_upload_size = max_upload_size
         self.allowed_upload_types = allowed_upload_types or {
             "image/jpeg",
@@ -275,7 +279,7 @@ class AdminDashboard:
             max(1, int(max_image_dimensions[1])),
         )
 
-    def _initialize_csrf(self, session_bound_csrf):
+    def _initialize_csrf(self, session_bound_csrf: Any) -> None:
         self.session_bound_csrf = session_bound_csrf
         secret = self.app.config.get("SECRET_KEY") or secrets.token_urlsafe(32)
         if session_bound_csrf:
@@ -288,7 +292,7 @@ class AdminDashboard:
             self.csrf = CSRF(secret)
         self._csrf_token = self.csrf.generate_token()
 
-    def _initialize_persistent_services(self, *, strict_permissions, webauthn_provider):
+    def _initialize_persistent_services(self, *, strict_permissions: Any, webauthn_provider: Any) -> None:
         self.activities: list[AdminActivity] = [
             AdminActivity(**item) for item in (self.store.get("meta", "activities", []) if self.store else [])
         ]
@@ -333,8 +337,14 @@ class AdminDashboard:
             self._init_store()
 
     def _init_condition(
-        self, *, redis_max_connections, redis_protocol, redis_url, session_backend, session_idle_timeout
-    ):
+        self,
+        *,
+        redis_max_connections: Any,
+        redis_protocol: Any,
+        redis_url: Any,
+        session_backend: Any,
+        session_idle_timeout: Any,
+    ) -> Any:
         """Apply condition changes for init."""
         if redis_url:
             session_backend = RedisAdminSessionBackend(
@@ -347,14 +357,16 @@ class AdminDashboard:
             session_backend = AdminStoreSessionBackend(self.store, idle_timeout=session_idle_timeout)
         return session_backend
 
-    def _init_store(self):
+    def _init_store(self) -> None:
         """Apply store changes for init."""
+        assert self.store is not None
         saved_config = self.store.get("meta", "config")
         if saved_config:
             self.config.site_title = saved_config.get("site_title", self.config.site_title)
             self.config.site_header = saved_config.get("site_header", self.config.site_header)
             self.config.timezone = saved_config.get("timezone", self.config.timezone)
         for record in self.auth.users.values():
+            assert self.store is not None
             self.store.set("users", record["username"], record)
 
     async def _stop_thumbnail_tasks(self) -> None:
@@ -378,6 +390,7 @@ class AdminDashboard:
 
     async def _job_worker_loop(self) -> None:
         while True:
+            assert self.job_worker is not None
             await self.job_worker.run_once(limit=5)
             await asyncio.sleep(0.5)
 
@@ -399,6 +412,7 @@ class AdminDashboard:
         client = request.scope.get("client") if hasattr(request, "scope") else None
         ip = str(client[0]) if isinstance(client, (tuple, list)) and client else "unknown"
         key = f"{action}:{account.strip().lower()}:{ip}"
+        assert self._auth_rate_limiter is not None
         return await self._auth_rate_limiter.check(key, requests=5, window_seconds=300)
 
     def _mount_static(self) -> None:
@@ -476,7 +490,7 @@ class AdminDashboard:
         router.post(f"{self.url_prefix}/<model_name>/<object_id>/delete")(self.delete_view)
         router.post(f"{self.url_prefix}/<model_name>/actions/<action_name>")(self.model_action)
 
-    def _mount_media_routes(self, router):
+    def _mount_media_routes(self, router: Any) -> None:
         router.get(f"{self.url_prefix}/media")(self.media_view)
         router.post(f"{self.url_prefix}/media")(self.media_view)
         router.post(f"{self.url_prefix}/media/resumable")(self.resumable_media)
@@ -672,7 +686,7 @@ class AdminDashboard:
             ):
                 raise Forbidden("CSRF token missing or invalid")
             result = view(request)
-            return await result if hasattr(result, "__await__") else result
+            return cast("Response", await result if hasattr(result, "__await__") else result)
 
         self.app.router.route(route_path, methods=methods or {"GET"}, name=f"admin_custom_{route_name}")(
             protected_view
@@ -735,7 +749,7 @@ class AdminDashboard:
         """Unregister a model from the dashboard's registry."""
         self.registry.unregister(model)
 
-    def navigation_user(self):
+    def navigation_user(self) -> Any:
         """Current request's staff identity, including views with sparse contexts."""
         return self._navigation_user.get()
 
@@ -913,6 +927,7 @@ class AdminDashboard:
         else:
             selected = form.get("ids", [])
             ids = selected if isinstance(selected, list) else ([selected] if selected else [])
+        result: Any
         if class_based:
             result = await action.run(
                 ids,
@@ -983,7 +998,7 @@ class AdminDashboard:
             self._restore_database_entry(row["namespace"], row["key"], value)
         self._database_loaded = True
 
-    def _restore_database_entry(self, namespace, key, value):
+    def _restore_database_entry(self, namespace: Any, key: Any, value: Any) -> None:
         if namespace == "users":
             self.auth.add_user(value)
         elif namespace == "meta" and key == "activities":
@@ -1004,7 +1019,7 @@ class AdminDashboard:
         else:
             self._restore_database_auth_and_media(namespace, key, value)
 
-    def _restore_database_auth_and_media(self, namespace, key, value):
+    def _restore_database_auth_and_media(self, namespace: Any, key: Any, value: Any) -> None:
         if namespace == "auth" and key == "reset_tokens":
             self.auth._reset_tokens = value or {}
         elif namespace == "auth" and key == "verification_tokens":
@@ -1019,7 +1034,7 @@ class AdminDashboard:
     async def _persist_database(self) -> None:
         if self.database is None:
             return
-        values = {
+        values: dict[str, Any] = {
             "users": dict(self.auth.users.items()),
             "meta": {
                 "activities": [item.to_dict() for item in self.activities[-500:]],
@@ -1041,6 +1056,7 @@ class AdminDashboard:
 
         async def write() -> None:
 
+            assert self.database is not None
             existing_users = await self.database.fetch_all(
                 "SELECT key FROM flaxon_admin_store WHERE namespace = $1",
                 "users",
@@ -1049,6 +1065,7 @@ class AdminDashboard:
             for row in existing_users:
                 key = str(row["key"])
                 if key not in current_user_keys:
+                    assert self.database is not None
                     await self.database.execute(
                         "DELETE FROM flaxon_admin_store WHERE namespace = $1 AND key = $2",
                         "users",
@@ -1056,6 +1073,7 @@ class AdminDashboard:
                     )
             for namespace, entries in values.items():
                 for key, value in entries.items():
+                    assert self.database is not None
                     await self.database.execute(
                         (
                             "INSERT INTO flaxon_admin_store(namespace, key, value) VALUES"
@@ -1192,13 +1210,13 @@ class AdminDashboard:
 
     def csrf_token(self) -> str:
         """Perform the csrf token operation for admin dashboard."""
-        return self.csrf.generate_token()
+        return cast("str", self.csrf.generate_token())
 
     @staticmethod
     def _form_dict(form: Any) -> dict[str, Any]:
         """Accept FormData as well as plain dictionaries from adapters/tests."""
         if hasattr(form, "to_dict"):
-            return form.to_dict()
+            return cast("dict[str, Any]", form.to_dict())
         if isinstance(form, dict):
             return dict(form)
         return dict(form or {})
@@ -1414,9 +1432,11 @@ class AdminDashboard:
             },
         )
 
-    async def _update_profile_mfa(self, request, user, *, record, form, error):
+    async def _update_profile_mfa(
+        self, request: Any, user: Any, *, record: Any, form: Any, error: Any
+    ) -> Any:
         mfa_uri = None
-        recovery_codes = []
+        recovery_codes: list[Any] = []
         if form.get("mfa_action") == "enable":
             if await self._allow_auth_action(request, "mfa-enroll", user.username):
                 mfa_uri, recovery_codes = self.auth.begin_mfa_setup(user.username, self.config.site_title)
@@ -1555,7 +1575,7 @@ class AdminDashboard:
             },
         )
 
-    def _role_form_permissions(self, form):
+    def _role_form_permissions(self, form: Any) -> Any:
         if hasattr(form, "get_list"):
             submitted = form.get_list("permissions")
         else:
@@ -1579,7 +1599,9 @@ class AdminDashboard:
         if record is None:
             raise NotFound("User not found.")
         if request.method == "DELETE":
-            return await self._user_api_delete(actor=actor, record=record, username=username)
+            return cast(
+                "Response", await self._user_api_delete(actor=actor, record=record, username=username)
+            )
         data = await request.json() or {}
         if "email" in data:
             record["email"] = str(data["email"])
@@ -1596,7 +1618,7 @@ class AdminDashboard:
         await self._persist_database()
         return JSONResponse(self.auth.public(record))
 
-    def _update_user_password(self, record, username, password):
+    def _update_user_password(self, record: Any, username: Any, password: Any) -> None:
         try:
             self.auth.validate_password(password)
         except ValueError as exc:
@@ -1604,7 +1626,7 @@ class AdminDashboard:
         record["password_hash"] = self.auth.hasher.hash(password)
         self.auth.invalidate_user_sessions(username)
 
-    async def _user_api_delete(self, *, actor, record, username):
+    async def _user_api_delete(self, *, actor: Any, record: Any, username: Any) -> Any:
         """Handle delete behavior for user api."""
         if username == actor.username:
             raise BadRequest("You cannot delete your own account.")
@@ -1616,7 +1638,9 @@ class AdminDashboard:
         await self._persist_database()
         return JSONResponse({"deleted": True})
 
-    async def _inspect_uploaded_image(self, relative, *, path, content, upload_size):
+    async def _inspect_uploaded_image(
+        self, relative: Any, *, path: Any, content: Any, upload_size: Any
+    ) -> None:
         try:
             image_type = import_attribute("PIL", "Image")
 
@@ -1658,7 +1682,7 @@ class AdminDashboard:
             self.media_metadata.pop(relative, None)
             raise BadRequest("Uploaded image data is invalid.") from exc
 
-    async def _upload_media_file(self, request):
+    async def _upload_media_file(self, request: Any) -> Any:
         message = None
         form = await request.form()
         self.validate_csrf(form.to_dict() if hasattr(form, "to_dict") else form)
@@ -1821,7 +1845,7 @@ class AdminDashboard:
         if request.method != "GET" and not self.csrf.verify_token(request.headers.get("x-csrf-token", "")):
             raise Forbidden("CSRF token missing or invalid")
         if request.method == "POST" and upload_id is None:
-            return await self._resumable_media_post(request=request, upload_id=upload_id)
+            return cast("Response", await self._resumable_media_post(request=request, upload_id=upload_id))
         if upload_id is None:
             raise NotFound("Upload session not found.")
         if request.method == "GET":
@@ -1859,7 +1883,7 @@ class AdminDashboard:
             status_code=201,
         )
 
-    async def _resumable_media_post(self, *, request, upload_id):
+    async def _resumable_media_post(self, *, request: Any, upload_id: Any) -> Any:
         """Handle post behavior for resumable media."""
         data = await request.json() or {}
         filename = Sanitizer.sanitize_filename(str(data.get("filename", "upload.bin")))
@@ -1870,6 +1894,7 @@ class AdminDashboard:
         if content_type not in self.allowed_upload_types:
             raise BadRequest("This file type is not allowed.")
         filename = self._media_filename(filename, content_type)
+        assert self.resumable_uploads is not None
         upload_id = self.resumable_uploads.create(
             filename, total_size, data.get("sha256"), content_type=content_type
         )
@@ -1877,6 +1902,7 @@ class AdminDashboard:
 
     def _schedule_thumbnail(self, relative: str, image_bytes: bytes | None) -> None:
         if self.job_worker is not None:
+            assert self.job_store is not None
             self.job_store.enqueue("media.thumbnail", {"relative": relative}, max_attempts=4)
             return
         task = asyncio.create_task(self._generate_thumbnail(relative, image_bytes))
@@ -1945,7 +1971,7 @@ class AdminDashboard:
             safe = str(Path(safe).with_suffix(sorted(allowed)[0]))
         return safe
 
-    async def _scan_media_bytes(self, data, content_type):
+    async def _scan_media_bytes(self, data: Any, content_type: Any) -> None:
         if self.media_scanner is not None:
             scanner = getattr(self.media_scanner, "scan", self.media_scanner)
             result = scanner(data, content_type)
@@ -2018,7 +2044,10 @@ class AdminDashboard:
             return metadata
 
         if self.media_storage is not None:
-            return await self._media_files_media_storage(display_metadata=display_metadata)
+            return cast(
+                "list[dict[str, Any]]",
+                await self._media_files_media_storage(display_metadata=display_metadata),
+            )
         files = []
         for path in self.media.base_path.rglob("*"):
             if path.is_file():
@@ -2035,7 +2064,7 @@ class AdminDashboard:
                 )
         return files
 
-    async def _media_files_media_storage(self, *, display_metadata):
+    async def _media_files_media_storage(self, *, display_metadata: Any) -> Any:
         """Handle media storage behavior for  media files."""
         files = []
         for relative in await self.media_storage.list(""):
@@ -2062,7 +2091,7 @@ class AdminDashboard:
             if part.strip()
         )
         if request.method == "DELETE":
-            return await self._media_folders_api_delete(folder=folder, request=request)
+            return cast("Response", await self._media_folders_api_delete(folder=folder, request=request))
         if request.method == "POST":
             if not self.csrf.verify_token(request.headers.get("x-csrf-token", "")):
                 raise Forbidden("CSRF token missing or invalid")
@@ -2087,7 +2116,7 @@ class AdminDashboard:
             await self._persist_database()
         return JSONResponse({"folders": self.media_folders})
 
-    async def _media_folders_api_delete(self, *, folder, request):
+    async def _media_folders_api_delete(self, *, folder: Any, request: Any) -> Any:
         """Handle delete behavior for media folders api."""
         if not folder:
             raise BadRequest("Folder name is required.")
@@ -2197,7 +2226,7 @@ class AdminDashboard:
         if not exists:
             raise NotFound("Media file not found.")
         if request.method == "DELETE":
-            return await self._media_api_delete(filename=filename, path=path)
+            return cast("Response", await self._media_api_delete(filename=filename, path=path))
         data = await request.json() or {}
         new_name = "/".join(
             Sanitizer.sanitize_filename(part)
@@ -2239,13 +2268,13 @@ class AdminDashboard:
         return JSONResponse({"name": new_name, "url": url, "metadata": metadata})
 
     @staticmethod
-    def _update_media_metadata(metadata, data):
+    def _update_media_metadata(metadata: Any, data: Any) -> None:
         editable_metadata = {"alt", "title", "caption", "description", "credit"}
         for key, value in (data.get("metadata") or {}).items():
             if key in editable_metadata:
                 metadata[key] = str(value).strip()[:1000]
 
-    async def _media_api_delete(self, *, filename, path):
+    async def _media_api_delete(self, *, filename: Any, path: Any) -> Any:
         """Handle delete behavior for media api."""
         if self.media_storage is not None:
             await self.media_storage.delete(filename)
@@ -2404,6 +2433,7 @@ class AdminDashboard:
         """Perform the relationship choices operation for admin dashboard."""
         await self._require_model_user(request, model_name, "read")
         registered = self.registry.get(model_name)
+        assert registered is not None
         adapter = registered.model
         field = getattr(adapter, "relationship_fields", {}).get(field_name)
         if field is None:
@@ -2484,17 +2514,30 @@ class AdminDashboard:
         if errors and not allow_partial:
             return JSONResponse({"imported": 0, "errors": errors, "rolled_back": True}, status_code=422)
         if hasattr(admin_model.model, "transaction"):
-            return await self._import_transactional_rows(
+            return cast(
+                "Response",
+                await self._import_transactional_rows(
+                    request=request,
+                    model_name=model_name,
+                    admin_model=admin_model,
+                    valid=valid,
+                    errors=errors,
+                    allow_partial=allow_partial,
+                ),
+            )
+        return cast(
+            "Response",
+            await self._import_legacy_rows(
                 request=request,
                 model_name=model_name,
                 admin_model=admin_model,
                 valid=valid,
                 errors=errors,
                 allow_partial=allow_partial,
-            )
-        return await self._import_legacy_rows(request, model_name, admin_model, valid, errors, allow_partial)
+            ),
+        )
 
-    async def _import_document(self, request: Request) -> tuple[list, int]:
+    async def _import_document(self, request: Request) -> tuple[list[Any], int]:
         form = (
             await request.form() if "multipart/form-data" in request.headers.get("content-type", "") else None
         )
@@ -2521,7 +2564,7 @@ class AdminDashboard:
             raise BadRequest("Import document must contain a list of records.")
         return records, len(payload.encode("utf-8"))
 
-    async def _validate_import_rows(self, admin_model, records):
+    async def _validate_import_rows(self, admin_model: Any, records: Any) -> Any:
         valid, errors = [], []
         validator = admin_model.validate_import or getattr(admin_model.model, "validate_instance", None)
         for row, record in enumerate(records, 1):
@@ -2540,8 +2583,8 @@ class AdminDashboard:
         return valid, errors
 
     async def _import_transactional_rows(
-        self, *, request, model_name, admin_model, valid, errors, allow_partial
-    ):
+        self, *, request: Any, model_name: Any, admin_model: Any, valid: Any, errors: Any, allow_partial: Any
+    ) -> Any:
         imported, active_row = 0, None
         try:
             if allow_partial:
@@ -2560,7 +2603,7 @@ class AdminDashboard:
         self.record_activity("imported", model_name, request, imported=imported, errors=len(errors))
         return JSONResponse({"imported": imported, "errors": errors}, status_code=207 if errors else 201)
 
-    async def _import_individual_transactions(self, admin_model, valid, errors):
+    async def _import_individual_transactions(self, admin_model: Any, valid: Any, errors: Any) -> Any:
         imported = 0
         for row, record in valid:
             try:
@@ -2571,12 +2614,14 @@ class AdminDashboard:
                 errors.append({"row": row, "error": str(exc)})
         return imported
 
-    async def _import_legacy_rows(self, *, request, model_name, admin_model, valid, errors, allow_partial):
+    async def _import_legacy_rows(
+        self, *, request: Any, model_name: Any, admin_model: Any, valid: Any, errors: Any, allow_partial: Any
+    ) -> Any:
         created_records = []
         try:
             for _, record in valid:
                 creator = getattr(admin_model.model, "create_instance", None)
-                result = creator(record) if creator is not None else None
+                result: Any = creator(record) if creator is not None else None
                 result = await result if hasattr(result, "__await__") else result
                 created_records.append(result or record)
         except Exception as exc:
@@ -2591,7 +2636,7 @@ class AdminDashboard:
             {"imported": len(created_records), "errors": errors}, status_code=201 if not errors else 207
         )
 
-    async def _rollback_legacy_import(self, admin_model, created_records):
+    async def _rollback_legacy_import(self, admin_model: Any, created_records: Any) -> None:
         for item in created_records:
             identifier = item.get("id") if isinstance(item, dict) else getattr(item, "id", None)
             delete = getattr(admin_model.model, "delete_instance", None)
@@ -2732,7 +2777,7 @@ class AdminDashboard:
             "unread": len(entries),
         })
 
-    async def _mark_notifications_read(self, request, username):
+    async def _mark_notifications_read(self, request: Any, username: Any) -> None:
         if not self.csrf.verify_token(request.headers.get("x-csrf-token", "")):
             raise Forbidden("CSRF token missing or invalid")
         body = await request.json() or {}
@@ -2834,7 +2879,7 @@ class AdminDashboard:
         tasks = await self._task_snapshots()
         failed_tasks = [item for item in tasks if item.get("status") in {"failed", "timeout"}]
         check_statuses = [str(item.get("status", "registered")).lower() for item in checks]
-        operation_kinds = {}
+        operation_kinds: dict[Any, Any] = {}
         for operation in self.operations:
             kind = str(operation.get("kind", "operation"))
             operation_kinds[kind] = operation_kinds.get(kind, 0) + 1

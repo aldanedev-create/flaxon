@@ -6,7 +6,7 @@ This module provides middleware for validating the Host header against allowed h
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlsplit
 
 from flaxon.exceptions import BadRequest
@@ -52,7 +52,7 @@ class TrustedHostsMiddleware(Middleware):
         """Extract the Host header from the scope."""
         for key, value in scope.get("headers", []):
             if key.lower() == b"host":
-                return value.decode("latin-1")
+                return cast("str | None", value.decode("latin-1"))
         return None
 
     def _is_allowed(self, host: str) -> bool:

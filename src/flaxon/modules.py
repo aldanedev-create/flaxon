@@ -282,7 +282,9 @@ class FlaxonModule:
 def _make_cli_handler(func: Callable[..., Any]) -> Callable[[Any, Any], int]:
     def handler(args: Any, console: Any) -> int:
         if inspect.iscoroutinefunction(func):
-            call = (lambda: func(console, args)) if _accepts_args(func) else (lambda: func(console))
+            call: Callable[[], Any] = (
+                (lambda: func(console, args)) if _accepts_args(func) else (lambda: func(console))
+            )
             result = asyncio.run(call())
         else:
             result = func(console, args) if _accepts_args(func) else func(console)
@@ -319,7 +321,7 @@ def _wrap_endpoint(module: FlaxonModule, endpoint: Callable[..., Any]) -> Callab
 
     @functools.wraps(endpoint)
     async def wrapped(**kwargs: Any) -> Any:
-        request = kwargs.get(request_param_name)
+        request = kwargs.get(request_param_name) if request_param_name else None
         call_kwargs = dict(kwargs)
         if synthesized_request:
             call_kwargs.pop("request", None)
@@ -399,7 +401,7 @@ def _merge_module(
         _merge_module(app, child, combined_prefix, f"{mount_name}.{child.name}", mounted)
 
 
-def _check_module_dependencies(app, module):
+def _check_module_dependencies(app: Any, module: Any) -> None:
     missing = [dep for dep in module._required if not app.container.has(dep)]
     if missing:
         raise ModuleDependencyError(
@@ -408,7 +410,7 @@ def _check_module_dependencies(app, module):
         )
 
 
-def _mount_module_routes(app, module, prefix):
+def _mount_module_routes(app: Any, module: Any, prefix: Any) -> None:
     """Register module HTTP and WebSocket routes under the mount prefix."""
     wrapped_router = Router(prefix=module.router.prefix)
     for source in module.router.routes:
@@ -438,7 +440,7 @@ def _mount_module_routes(app, module, prefix):
         app.router.websocket_routes.append(WebSocketRoute(path, source.endpoint, source.name))
 
 
-def _mount_ui_dir(app, module, mount_name):
+def _mount_ui_dir(app: Any, module: Any, mount_name: Any) -> None:
     """Apply mount ui dir."""
     teloce_source_type = import_attribute("flaxon.teloce", "TeloceSource")
 
@@ -457,7 +459,7 @@ def _mount_ui_dir(app, module, mount_name):
         pending.append(source)
 
 
-def _mount_template_dir(app, module):
+def _mount_template_dir(app: Any, module: Any) -> None:
     """Apply mount template dir."""
     jinax_type = import_attribute("flaxon.jinax", "Jinax")
     composite_loader_type = import_attribute("flaxon.jinax.loaders", "CompositeLoader")

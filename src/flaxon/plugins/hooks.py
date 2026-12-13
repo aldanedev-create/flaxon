@@ -10,13 +10,13 @@ class PluginHook:
 
     def __init__(self, name: str) -> None:
         self.name = name
-        self._handlers: list[Callable] = []
+        self._handlers: list[Callable[..., Any]] = []
 
-    def register(self, handler: Callable) -> None:
+    def register(self, handler: Callable[..., Any]) -> None:
         """Perform the register operation for plugin hook."""
         self._handlers.append(handler)
 
-    def unregister(self, handler: Callable) -> None:
+    def unregister(self, handler: Callable[..., Any]) -> None:
         """Perform the unregister operation for plugin hook."""
         if handler in self._handlers:
             self._handlers.remove(handler)
@@ -57,12 +57,12 @@ class PluginHooks:
             self._hooks[name] = PluginHook(name)
         return self._hooks[name]
 
-    def register(self, name: str, handler: Callable) -> None:
+    def register(self, name: str, handler: Callable[..., Any]) -> None:
         """Perform the register operation for plugin hooks."""
         hook = self.get(name)
         hook.register(handler)
 
-    def unregister(self, name: str, handler: Callable) -> None:
+    def unregister(self, name: str, handler: Callable[..., Any]) -> None:
         """Perform the unregister operation for plugin hooks."""
         hook = self.get(name)
         hook.unregister(handler)

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import inspect
-from typing import Any
+from typing import Any, cast
 
 from .base import BaseAdapter
 
@@ -41,14 +41,14 @@ class CustomAdapter(BaseAdapter):
         """Fetch the one."""
         if hasattr(self._conn, "fetch_one"):
             result = self._conn.fetch_one(query, *args)
-            return await result if inspect.isawaitable(result) else result
+            return cast("dict[str, Any] | None", await result if inspect.isawaitable(result) else result)
         raise NotImplementedError("Custom adapter does not support fetch_one")
 
     async def fetch_all(self, query: str, *args: Any) -> list[dict[str, Any]]:
         """Fetch the all."""
         if hasattr(self._conn, "fetch_all"):
             result = self._conn.fetch_all(query, *args)
-            return await result if inspect.isawaitable(result) else result
+            return cast("list[dict[str, Any]]", await result if inspect.isawaitable(result) else result)
         raise NotImplementedError("Custom adapter does not support fetch_all")
 
     async def fetch_val(self, query: str, *args: Any) -> Any:

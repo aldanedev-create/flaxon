@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 T = TypeVar("T")
 R = TypeVar("R")
@@ -45,7 +45,7 @@ async def async_wrap(func: Callable[[T], R], item: T) -> R:
     """Wrap a function to be async-safe."""
     result = func(item)
     if asyncio.iscoroutine(result):
-        return await result
+        return cast("R", await result)
     return result
 
 
@@ -59,7 +59,7 @@ def async_to_sync(coro: Any) -> Any:
         loop.close()
 
 
-def sync_to_async(func: Callable) -> Callable:
+def sync_to_async(func: Callable[..., Any]) -> Callable[..., Any]:
     """Convert a sync function to async."""
 
     async def wrapper(*args: Any, **kwargs: Any) -> Any:

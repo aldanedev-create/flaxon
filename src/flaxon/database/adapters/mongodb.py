@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_attribute
 
@@ -25,8 +25,8 @@ class MongoDBAdapter(BaseAdapter):
         self.username = username
         self.password = password
         self.kwargs = kwargs
-        self._client = None
-        self._db = None
+        self._client: Any = None
+        self._db: Any = None
 
     async def connect(self) -> None:
         """Open the configured connection."""
@@ -70,7 +70,7 @@ class MongoDBAdapter(BaseAdapter):
         result = await self._db[collection].find_one(filter)
         if result:
             result["_id"] = str(result["_id"])
-        return result
+        return cast("dict[str, Any] | None", result)
 
     async def find_many(self, collection: str, filter: dict[str, Any], **kwargs: Any) -> list[dict[str, Any]]:
         """Find the many."""
@@ -78,7 +78,7 @@ class MongoDBAdapter(BaseAdapter):
         results = await cursor.to_list(length=kwargs.get("limit", 100))
         for result in results:
             result["_id"] = str(result["_id"])
-        return results
+        return cast("list[dict[str, Any]]", results)
 
     async def insert_one(self, collection: str, document: dict[str, Any]) -> str:
         """Perform the insert one operation for mongo dbadapter."""
@@ -93,26 +93,26 @@ class MongoDBAdapter(BaseAdapter):
     async def update_one(self, collection: str, filter: dict[str, Any], update: dict[str, Any]) -> int:
         """Update the one."""
         result = await self._db[collection].update_one(filter, update)
-        return result.modified_count
+        return cast("int", result.modified_count)
 
     async def update_many(self, collection: str, filter: dict[str, Any], update: dict[str, Any]) -> int:
         """Update the many."""
         result = await self._db[collection].update_many(filter, update)
-        return result.modified_count
+        return cast("int", result.modified_count)
 
     async def delete_one(self, collection: str, filter: dict[str, Any]) -> int:
         """Delete the one."""
         result = await self._db[collection].delete_one(filter)
-        return result.deleted_count
+        return cast("int", result.deleted_count)
 
     async def delete_many(self, collection: str, filter: dict[str, Any]) -> int:
         """Delete the many."""
         result = await self._db[collection].delete_many(filter)
-        return result.deleted_count
+        return cast("int", result.deleted_count)
 
     async def count(self, collection: str, filter: dict[str, Any] | None = None) -> int:
         """Return the number of matching entries."""
-        return await self._db[collection].count_documents(filter or {})
+        return cast("int", await self._db[collection].count_documents(filter or {}))
 
     async def begin(self) -> None:
         """Perform the begin operation for mongo dbadapter."""

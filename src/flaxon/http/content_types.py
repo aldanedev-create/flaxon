@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import contextlib
 import mimetypes
-from typing import Any
+from typing import Any, cast
 
 from flaxon.exceptions import BadRequest
 
@@ -200,7 +200,7 @@ class ContentType:
             The charset encoding or "utf-8" if not specified.
         """
         parsed = cls.parse(content_type)
-        return parsed.get("parameters", {}).get("charset", "utf-8")
+        return cast("str", parsed.get("parameters", {}).get("charset", "utf-8"))
 
 
 def ensure_json_content_type(request: Any) -> None:

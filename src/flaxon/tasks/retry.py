@@ -58,10 +58,10 @@ def retry(  # noqa: PLR0917 - preserve existing positional API
     max_delay: float = 60.0,
     random_jitter: float = 0.1,
     retry_on: list[type[Exception]] | None = None,
-) -> Callable:
+) -> Callable[..., Any]:
     """Decorate a callable with asynchronous retry handling."""
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         policy = RetryPolicy(
             max_retries=max_retries,
             delay=delay,

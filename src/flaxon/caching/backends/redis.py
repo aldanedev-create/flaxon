@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_module
 
@@ -18,7 +18,7 @@ class RedisBackend:
         self.redis_url = redis_url
         self.prefix = prefix
         self.decode_responses = decode_responses
-        self._client = None
+        self._client: Any = None
 
     async def connect(self) -> None:
         """Open the backend connection when it is needed."""
@@ -114,15 +114,15 @@ class RedisBackend:
 
     async def increment(self, key: str, amount: int = 1) -> int:
         """Increase a numeric cache value by the requested amount."""
-        return await self._client.incrby(self._key(key), amount)
+        return cast("int", await self._client.incrby(self._key(key), amount))
 
     async def decrement(self, key: str, amount: int = 1) -> int:
         """Decrease a numeric cache value by the requested amount."""
-        return await self._client.decrby(self._key(key), amount)
+        return cast("int", await self._client.decrby(self._key(key), amount))
 
     async def ttl(self, key: str) -> int:
         """Return the Redis time-to-live value for a cache key."""
-        return await self._client.ttl(self._key(key))
+        return cast("int", await self._client.ttl(self._key(key)))
 
     def get_stats(self) -> dict[str, Any]:
         """Return cache entry counts or backend statistics."""

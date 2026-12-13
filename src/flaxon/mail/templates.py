@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from .message import Email
 
@@ -14,22 +14,22 @@ class TemplateEngine:
     def render_string(self, template: str, context: dict[str, Any]) -> str:
         """Render the string."""
         tpl = self.env.from_string(template)
-        return tpl.render(**context)
+        return cast("str", tpl.render(**context))
 
     def render_file(self, template_name: str, context: dict[str, Any]) -> str:
         """Render the file."""
         tpl = self.env.get_template(template_name)
-        return tpl.render(**context)
+        return cast("str", tpl.render(**context))
 
     async def render_string_async(self, template: str, context: dict[str, Any]) -> str:
         """Render the string async."""
         tpl = self.env.from_string(template)
-        return await tpl.render_async(**context)
+        return cast("str", await tpl.render_async(**context))
 
     async def render_file_async(self, template_name: str, context: dict[str, Any]) -> str:
         """Render the file async."""
         tpl = self.env.get_template(template_name)
-        return await tpl.render_async(**context)
+        return cast("str", await tpl.render_async(**context))
 
 
 class EmailTemplate:

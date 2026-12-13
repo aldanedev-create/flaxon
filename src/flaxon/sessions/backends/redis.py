@@ -19,7 +19,7 @@ class RedisBackend:
         self.redis_url = redis_url
         self.prefix = prefix
         self.decode_responses = decode_responses
-        self._client = None
+        self._client: Any = None
 
     async def connect(self) -> None:
         """Open the configured connection."""

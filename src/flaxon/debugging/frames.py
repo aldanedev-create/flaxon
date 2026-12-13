@@ -93,5 +93,5 @@ class FrameStack:
     def __len__(self) -> int:
         return len(self.frames)
 
-    def __iter__(self):
+    def __iter__(self) -> Any:
         return iter(self.frames)

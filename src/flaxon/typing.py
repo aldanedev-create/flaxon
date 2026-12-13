@@ -110,7 +110,7 @@ class SupportsDict(Protocol):
 
     def to_dict(self) -> dict[str, Any]:
         """Return a dictionary representation of the current value."""
-        ...
+        raise NotImplementedError
 
 
 # ============================================================
@@ -144,11 +144,11 @@ class SchemaType:
     @classmethod
     def load(cls, data: dict[str, Any]) -> SchemaType:
         """Load the requested resource using the configured source."""
-        ...
+        raise NotImplementedError
 
     def to_dict(self) -> dict[str, Any]:
         """Return a dictionary representation of the current value."""
-        ...
+        raise NotImplementedError
 
 
 FieldType = Any  # Forward reference to fields.Field

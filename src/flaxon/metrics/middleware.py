@@ -36,7 +36,7 @@ class MetricsMiddleware:
         status_code = 500
 
         labels = self._get_labels(request)
-        active_labels = {"path": request.path} if self.include_path else {}
+        active_labels: dict[str, Any] = {"path": request.path} if self.include_path else {}
 
         self.collector.counter("http_requests_total", "Total HTTP requests").inc(**labels)
         self.collector.gauge("http_requests_active", "Active HTTP requests").inc(**active_labels)
@@ -67,7 +67,7 @@ class MetricsMiddleware:
 
             self.collector.gauge("http_requests_active", "Active HTTP requests").dec(**active_labels)
 
-    def _get_labels(self, request: Request) -> dict[str, str]:
+    def _get_labels(self, request: Request) -> dict[str, Any]:
         labels = {}
 
         if self.include_method:

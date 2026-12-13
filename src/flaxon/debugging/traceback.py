@@ -17,7 +17,7 @@ class TracebackFormatter:
 
     def format_frames(self, exc: Exception) -> list[dict[str, Any]]:
         """Format the frames."""
-        frames = []
+        frames: list[Any] = []
         tb = exc.__traceback__
 
         while tb and len(frames) < self._max_frames:
@@ -40,8 +40,8 @@ class TracebackFormatter:
 
         return frames
 
-    def _get_source_lines(self, filename: str, lineno: int) -> list[str]:
-        lines = []
+    def _get_source_lines(self, filename: str, lineno: int) -> list[dict[str, Any]]:
+        lines: list[dict[str, Any]] = []
         for i in range(max(0, lineno - 3), lineno + 2):
             line = linecache.getline(filename, i)
             if line:

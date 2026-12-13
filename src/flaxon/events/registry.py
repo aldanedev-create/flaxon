@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Any
 
 from .listener import Listener
 from .subscriber import EventSubscriber
@@ -12,7 +13,7 @@ class EventRegistry:
     def __init__(self) -> None:
         self._listeners: dict[str, list[Listener]] = {}
 
-    def register(self, event_name: str, callback: Callable, priority: int = 0) -> None:
+    def register(self, event_name: str, callback: Callable[..., Any], priority: int = 0) -> None:
         """Perform the register operation for event registry."""
         if event_name not in self._listeners:
             self._listeners[event_name] = []
@@ -29,7 +30,7 @@ class EventRegistry:
         """Return the listeners."""
         return self._listeners.get(event_name, [])
 
-    def remove(self, event_name: str, callback: Callable) -> None:
+    def remove(self, event_name: str, callback: Callable[..., Any]) -> None:
         """Perform the remove operation for event registry."""
         if event_name in self._listeners:
             self._listeners[event_name] = [

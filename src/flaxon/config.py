@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import importlib
 import os
 from contextvars import ContextVar
@@ -18,17 +19,17 @@ management_mode: ContextVar[bool] = ContextVar("flaxon_management_mode", default
 class Environment:
     """Read environment values; explicit environment variables override .env."""
 
-    def load(self, path: str | Path) -> None:
+    def load(self, path: builtins.str | Path) -> None:
         """Load the requested resource using the configured source."""
         load_dotenv = import_attribute("dotenv", "load_dotenv")
 
         load_dotenv(path, override=False)
 
-    def str(self, name: str, default: Any = None) -> Any:
+    def str(self, name: builtins.str, default: Any = None) -> Any:
         """Perform the str operation for environment."""
         return os.environ.get(name, default)
 
-    def bool(self, name: str, default: bool = False) -> bool:
+    def bool(self, name: builtins.str, default: builtins.bool = False) -> builtins.bool:
         """Perform the bool operation for environment."""
         value = os.environ.get(name)
         if value is None:
@@ -40,7 +41,9 @@ class Environment:
             return False
         raise ValueError(f"{name} must be a boolean (true/false or 1/0)")
 
-    def list(self, name: str, default: list[str] | None = None) -> list[str]:
+    def list(
+        self, name: builtins.str, default: builtins.list[builtins.str] | None = None
+    ) -> builtins.list[builtins.str]:
         """Return the matching entries."""
         value = os.environ.get(name)
         return (
@@ -58,9 +61,12 @@ class Settings:
 
     def __init__(self, source: str | Any = "settings") -> None:
         module = importlib.import_module(source) if isinstance(source, str) else source
-        self.root = Path(
-            getattr(module, "BASE_DIR", getattr(module, "ROOT", Path(module.__file__).parent))
-        ).resolve()
+        base_dir = getattr(module, "BASE_DIR", None)
+        if base_dir is None:
+            base_dir = getattr(module, "ROOT", None)
+        if base_dir is None:
+            base_dir = Path(str(module.__file__)).parent
+        self.root = Path(base_dir).resolve()
         self.values = {key: getattr(module, key) for key in dir(module) if key.isupper()}
         self.values.setdefault("DEBUG", False)
         self.values.setdefault("JSON_SERIALIZER", "modern")
@@ -108,7 +114,7 @@ class Settings:
         if not self.DEBUG:
             self._validate_debug()
 
-    def _validate_debug(self):
+    def _validate_debug(self) -> None:
         """Apply debug changes for validate."""
         secret = self.values.get("SECRET_KEY")
         if not isinstance(secret, str) or len(secret) < 32:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from typing import Any, cast
 
 from flaxon._imports import import_attribute, import_module
 
@@ -38,7 +39,7 @@ class S3StorageAdapter:
         """Close the configured connection."""
         self._client = None
 
-    async def _get_client(self):
+    async def _get_client(self) -> Any:
         if self._client is None:
             await self.connect()
         return self._client
@@ -75,7 +76,7 @@ class S3StorageAdapter:
             endpoint_url=self.endpoint_url,
         ) as s3:
             response = await s3.get_object(Bucket=self.bucket, Key=path)
-            return await response["Body"].read()
+            return cast("bytes", await response["Body"].read())
 
     async def delete(self, path: str) -> bool:
         """Delete the specified entry from the configured store."""
@@ -122,7 +123,7 @@ class S3StorageAdapter:
             endpoint_url=self.endpoint_url,
         ) as s3:
             response = await s3.head_object(Bucket=self.bucket, Key=path)
-            return response.get("ContentLength", 0)
+            return cast("int", response.get("ContentLength", 0))
 
     async def list(self, prefix: str = "") -> list[str]:
         """Return the matching entries."""
@@ -162,6 +163,9 @@ class S3StorageAdapter:
             region_name=self.region,
             endpoint_url=self.endpoint_url,
         ) as s3:
-            return await s3.generate_presigned_url(
-                "get_object", Params={"Bucket": self.bucket, "Key": path}, ExpiresIn=max(1, expires_in)
+            return cast(
+                "str",
+                await s3.generate_presigned_url(
+                    "get_object", Params={"Bucket": self.bucket, "Key": path}, ExpiresIn=max(1, expires_in)
+                ),
             )

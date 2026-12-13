@@ -15,9 +15,9 @@ class RedisSubscriptionBackend:
     ) -> None:
         self.redis_url = redis_url
         self.prefix = prefix
-        self._client = None
-        self._pub = None
-        self._sub = None
+        self._client: Any = None
+        self._pub: Any = None
+        self._sub: Any = None
         self._sub_map: dict[str, str] = {}
 
     async def connect(self) -> None:

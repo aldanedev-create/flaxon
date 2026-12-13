@@ -73,5 +73,5 @@ class HealthRegistry:
     def __contains__(self, name: str) -> bool:
         return name in self._checks
 
-    def __iter__(self):
+    def __iter__(self) -> Any:
         return iter(self._checks)

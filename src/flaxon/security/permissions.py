@@ -26,6 +26,7 @@ class PermissionRegistry:
     """Permission registry implementation for the security subsystem."""
 
     _instance: PermissionRegistry | None = None
+    _permissions: dict[str, Permission]
 
     def __new__(cls) -> PermissionRegistry:
         """Allocate an instance with the requested configuration."""
@@ -62,10 +63,10 @@ def register_permission(name: str, description: str | None = None) -> Permission
     return permission
 
 
-def permission_required(permission: str | Permission) -> Callable:
+def permission_required(permission: str | Permission) -> Callable[..., Any]:
     """Protect a callable with a permission requirement."""
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
         @functools.wraps(func)
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
             request = endpoint_request(args, kwargs)

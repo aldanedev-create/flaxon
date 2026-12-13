@@ -129,7 +129,7 @@ class MultipartParser:
             return match.group(1)
         return None
 
-    async def parse(self, request: Any) -> dict[str, list[str] | UploadedFile]:
+    async def parse(self, request: Any) -> dict[str, str | list[str] | UploadedFile]:
         """
         Parse multipart form data.
 
@@ -145,7 +145,7 @@ class MultipartParser:
 
         return self._parse_bytes(body)
 
-    def _parse_bytes(self, data: bytes) -> dict[str, list[str] | UploadedFile]:
+    def _parse_bytes(self, data: bytes) -> dict[str, str | list[str] | UploadedFile]:
         """
         Parse multipart bytes.
 
@@ -158,7 +158,7 @@ class MultipartParser:
         boundary = f"--{self.boundary}".encode()
         parts = data.split(boundary)
 
-        result: dict[str, list[str] | UploadedFile] = {}
+        result: dict[str, str | list[str] | UploadedFile] = {}
 
         for raw_part in parts:
             part = raw_part
@@ -181,10 +181,11 @@ class MultipartParser:
             else:
                 value = content.decode("utf-8").strip()
                 if field_name in result:
-                    if isinstance(result[field_name], list):
-                        result[field_name].append(value)
+                    existing = result[field_name]
+                    if isinstance(existing, list):
+                        existing.append(value)
                     else:
-                        result[field_name] = [str(result[field_name]), value]
+                        result[field_name] = [str(existing), value]
                 else:
                     result[field_name] = value
 

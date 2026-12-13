@@ -23,7 +23,7 @@ class PackageLoader:
             full_path = f"{self.package_path}/{template}"
             resource = importlib.resources.files(self.package_name).joinpath(full_path)
 
-            if not resource.exists():
+            if not (resource.is_file() or resource.is_dir()):
                 raise FileNotFoundError(f"Template '{template}' not found in package {self.package_name}")
 
             with importlib.resources.as_file(resource) as path:
@@ -49,7 +49,7 @@ class PackageLoader:
         """List the templates."""
         try:
             resources = importlib.resources.files(self.package_name).joinpath(self.package_path)
-            if not resources.exists():
+            if not (resources.is_file() or resources.is_dir()):
                 return []
 
             templates = []
@@ -67,6 +67,6 @@ class PackageLoader:
             resource = importlib.resources.files(self.package_name).joinpath(
                 f"{self.package_path}/{template}"
             )
-            return resource.exists()
+            return resource.is_file() or resource.is_dir()
         except (FileNotFoundError, TypeError):
             return False

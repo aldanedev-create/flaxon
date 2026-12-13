@@ -72,7 +72,7 @@ class DoctorCommand(Command):
 
         return 1 if failures else 0
 
-    def _run_fix(self, *, console, failures, warnings, weak_secret_key):
+    def _run_fix(self, *, console: Any, failures: Any, warnings: Any, weak_secret_key: Any) -> None:
         """Apply fix changes for run."""
         if weak_secret_key:
             self._fix_secret_key(console)

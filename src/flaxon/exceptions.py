@@ -19,11 +19,13 @@ class HTTPExceptionError(FlaxonError):
         *,
         code: str | None = None,
         extra: dict[str, Any] | None = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         self.status_code = status_code
         self.detail = detail or "HTTP error"
         self.code = code or f"FX-HTTP-{status_code}"
         self.extra = extra or {}
+        self.headers = dict(headers or {})
         super().__init__(self.detail)
 
     def to_dict(self) -> dict[str, Any]:

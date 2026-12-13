@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Type safety
+
+- `mypy` with the strict `mypy.ini` now reports **no errors across the whole package** (it reported 997). `python scripts/typecheck.py` checks all of `src/flaxon`; `--core` runs the faster core subset.
+- Fixed bugs found along the way:
+  - `Unauthorized`, `TooManyRequests` and `ServiceUnavailable` raised `TypeError` when constructed; HTTP exceptions now accept `headers` and the application returns them (`WWW-Authenticate`, `Retry-After`).
+  - `Request.client` did not exist, so the access and audit loggers failed for requests without `X-Forwarded-For`.
+  - `Router.head()` and `Router.options()` were missing, so `RouteGroup.head()`/`.options()` failed.
+  - `parse_date()` returned a `datetime` unchanged when given one.
+  - `DecimalField` raised `TypeError` for `NaN`/`Infinity` instead of a validation error.
+  - `FileUpload.cleanup()` never awaited `UploadedFile.close()`.
+  - Admin legacy import called `_import_legacy_rows` with positional arguments for keyword-only parameters.
+  - `Settings` evaluated `module.__file__` even when `BASE_DIR` was set.
+  - The database health check always reported failure because it read attributes `DatabaseManager` does not have.
+  - The Jinax sandbox now rejects `{**x}` explicitly; `AdminAuth.current_user` raises `Unauthorized` instead of returning `None`.
+- API typing changes: `HTTPExceptionError(headers=...)`, `Router.head/options`, `Request.client`, `FileUpload`, and `DatabaseRepository.bulk_update` now return `list[dict | None]` to reflect missing rows.
+- Added `flaxon._attrs.tag()` for attaching metadata to functions and classes in a type-checker-friendly way.
+
+### Editor support
+
+- README documents the Flaxon VS Code extension (route explorer, architecture graph, dashboard, Teloce UI support, completions) with screenshots.
+
 ### Admin UI hardening
 
 - Admin responses now carry a Content-Security-Policy with a per-request nonce, plus Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy and `Cache-Control: no-store` for HTML/JSON (HSTS over https). Configure with `AdminConfig(security_headers=..., content_security_policy=...)`.

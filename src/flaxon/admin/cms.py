@@ -39,7 +39,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_attribute, import_module
 from flaxon.exceptions import BadRequest, Forbidden, NotFound
@@ -129,7 +129,7 @@ class CMSField:
         except (ValueError, TypeError):
             return raw
 
-    def _coerce_boolean(self, *, raw):
+    def _coerce_boolean(self, *, raw: Any) -> Any:
         """Handle boolean behavior for coerce."""
         if isinstance(raw, bool):
             return raw
@@ -776,6 +776,7 @@ class CMS:
             capabilities = {}
             for action in ("read", "create", "update", "delete"):
                 try:
+                    assert self.auth is not None
                     await self.auth.authorize_async(
                         user, canonical_model_permission(content_type.name, action)
                     )
@@ -838,16 +839,19 @@ class CMS:
         }
         handler_name = handlers.get(section)
         if handler_name is not None:
-            return await getattr(self, handler_name)(
-                request=request, user=user, section=section, records=records
+            return cast(
+                "Response",
+                await getattr(self, handler_name)(
+                    request=request, user=user, section=section, records=records
+                ),
             )
         raise NotFound(f"Unknown CMS workspace '{section}'.")
 
-    async def _workspace_media(self, *, request, user, section, records):
+    async def _workspace_media(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the media workspace response."""
         return await self._api_workspace_media(section=section, user=user)
 
-    async def _workspace_calendar(self, *, request, user, section, records):
+    async def _workspace_calendar(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the calendar workspace response."""
         items = sorted(self.scheduler_jobs.values(), key=lambda item: item.get("run_after", ""))
         return JSONResponse({
@@ -859,7 +863,7 @@ class CMS:
             },
         })
 
-    async def _workspace_board(self, *, request, user, section, records):
+    async def _workspace_board(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the board workspace response."""
         statuses = {
             status: [item for item in records if item.get("status") == status]
@@ -873,7 +877,7 @@ class CMS:
             "stats": {key: len(value) for key, value in statuses.items()},
         })
 
-    async def _workspace_comments(self, *, request, user, section, records):
+    async def _workspace_comments(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the comments workspace response."""
         return JSONResponse({
             "section": section,
@@ -884,7 +888,7 @@ class CMS:
             },
         })
 
-    async def _workspace_taxonomies(self, *, request, user, section, records):
+    async def _workspace_taxonomies(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the taxonomies workspace response."""
         return JSONResponse({
             "section": section,
@@ -892,7 +896,7 @@ class CMS:
             "stats": {"taxonomies": len(self.taxonomies)},
         })
 
-    async def _workspace_menus(self, *, request, user, section, records):
+    async def _workspace_menus(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the menus workspace response."""
         return JSONResponse({
             "section": section,
@@ -900,7 +904,7 @@ class CMS:
             "stats": {"menus": len(self.menus)},
         })
 
-    async def _workspace_models(self, *, request, user, section, records):
+    async def _workspace_models(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the models workspace response."""
         items = [
             {
@@ -914,7 +918,7 @@ class CMS:
         ]
         return JSONResponse({"section": section, "items": items, "stats": {"models": len(items)}})
 
-    async def _workspace_seo(self, *, request, user, section, records):
+    async def _workspace_seo(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the seo workspace response."""
         items = [
             {
@@ -928,7 +932,7 @@ class CMS:
         ]
         return JSONResponse({"section": section, "items": items, "stats": {"indexed": len(items)}})
 
-    async def _workspace_audit(self, *, request, user, section, records):
+    async def _workspace_audit(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the audit workspace response."""
         dashboard = getattr(self.app, "_flaxon_admin_dashboard", None)
         items = (
@@ -938,7 +942,7 @@ class CMS:
         )
         return JSONResponse({"section": section, "items": items, "stats": {"total": len(items)}})
 
-    async def _workspace_references(self, *, request, user, section, records):
+    async def _workspace_references(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the references workspace response."""
         references = []
         for item in records:
@@ -956,12 +960,12 @@ class CMS:
             "stats": {"total": len(references)},
         })
 
-    async def _workspace_trash(self, *, request, user, section, records):
+    async def _workspace_trash(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the trash workspace response."""
         items = [item for item in records if item.get("status") in {"trash", "deleted", "archived"}]
         return JSONResponse({"section": section, "items": items, "stats": {"total": len(items)}})
 
-    async def _workspace_sites(self, *, request, user, section, records):
+    async def _workspace_sites(self, *, request: Any, user: Any, section: Any, records: Any) -> Any:
         """Build the sites workspace response."""
         dashboard = getattr(self.app, "_flaxon_admin_dashboard", None)
         stored = self.store.get("cms", section, []) if self.store else []
@@ -977,7 +981,7 @@ class CMS:
             "stats": {"total": len(stored or [])},
         })
 
-    async def _api_workspace_media(self, *, section, user):
+    async def _api_workspace_media(self, *, section: Any, user: Any) -> Any:
         """Handle media behavior for api workspace."""
         dashboard = getattr(self.app, "_flaxon_admin_dashboard", None)
         if dashboard is None:
@@ -1051,7 +1055,7 @@ class CMS:
             details={"filename": metadata["original_name"], "source": "cms"},
         )
         await dashboard._persist_database()
-        return url
+        return cast("str", url)
 
     async def _prepare_uploads(
         self, request: Request, data: dict[str, Any], content_type: ContentType
@@ -1209,7 +1213,7 @@ class CMS:
                 await self._authorize_publication(request, record)
         created: list[dict[str, Any]] = []
         errors: list[dict[str, Any]] = []
-        for row_number, record in enumerate(data, 1):
+        for row_number, record in enumerate(cast("list[Any]", data), 1):
             if not isinstance(record, dict):
                 errors.append({"row": row_number, "error": "Record must be an object."})
                 continue

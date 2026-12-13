@@ -3,7 +3,7 @@ from __future__ import annotations
 import inspect
 from collections.abc import Callable
 from functools import wraps
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 from .container import Container
 
@@ -31,7 +31,7 @@ def inject(container: Container | None = None) -> Callable[[F], F]:
 
             return func(*args, **kwargs)
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
@@ -48,7 +48,7 @@ def provide(container: Container | None = None) -> Callable[[F], F]:
                 return result
             return func(*args, **kwargs)
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
@@ -74,29 +74,30 @@ def autowire(container: Container) -> Callable[[F], F]:
 
             return func(*args, **kwargs)
 
-        return wrapper
+        return cast("F", wrapper)
 
     return decorator
 
 
-def service(name: str | None = None, singleton: bool = True) -> Callable:
+def service(name: str | None = None, singleton: bool = True) -> Callable[..., Any]:
     """Wrap class construction; registration is still managed by the container."""
 
     def decorator(cls: type) -> type:
-        original_init = cls.__init__
+        target: Any = cls
+        original_init = target.__init__
 
         def new_init(self: Any, *args: Any, **kwargs: Any) -> None:
             if original_init is not object.__init__:
                 original_init(self, *args, **kwargs)
 
-        cls.__init__ = new_init
+        target.__init__ = new_init
 
         return cls
 
     return decorator
 
 
-def dependency(name: str | None = None) -> Callable:
+def dependency(name: str | None = None) -> Callable[..., Any]:
     """Return a class marker decorator without registering the class."""
 
     def decorator(cls: type) -> type:

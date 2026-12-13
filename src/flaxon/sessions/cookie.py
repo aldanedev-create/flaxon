@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 
 class CookieSession:
@@ -105,7 +106,7 @@ class CookieManager:
 
     def parse_cookies(self, cookie_header: str) -> dict[str, str]:
         """Parse the cookies."""
-        cookies = {}
+        cookies: dict[Any, Any] = {}
         if not cookie_header:
             return cookies
 

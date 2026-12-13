@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import secrets
 import urllib.parse
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_module
 
@@ -55,7 +55,7 @@ class OAuth2Provider:
         async with httpx.AsyncClient() as client:
             response = await client.post(self.token_endpoint, data=data)
             response.raise_for_status()
-            return response.json()
+            return cast("dict[str, Any]", response.json())
 
     async def refresh_token(self, refresh_token: str) -> dict[str, Any]:
         """Perform the refresh token operation for oauth2 provider."""
@@ -71,7 +71,7 @@ class OAuth2Provider:
         async with httpx.AsyncClient() as client:
             response = await client.post(self.token_endpoint, data=data)
             response.raise_for_status()
-            return response.json()
+            return cast("dict[str, Any]", response.json())
 
 
 class OAuth2Backend:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from typing import cast
 
 from flaxon import __version__
 
@@ -46,7 +47,7 @@ def main() -> int:
 
     if args.command in commands:
         try:
-            return commands[args.command].run(args, console)
+            return cast("int", commands[args.command].run(args, console))
         except Exception as exc:
             console.error(f"Error: {exc}")
             return 1

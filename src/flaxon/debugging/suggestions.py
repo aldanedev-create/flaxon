@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 
 class SuggestionEngine:
@@ -67,19 +67,19 @@ class SuggestionEngine:
 
         for pattern, suggestion in self.COMMON_ERRORS.items():
             if pattern.lower() in combined.lower():
-                return suggestion
+                return cast("str | None", suggestion)
 
         for pattern, suggestion in self.ROUTING_ERRORS.items():
             if pattern.lower() in combined.lower():
-                return suggestion
+                return cast("str | None", suggestion)
 
         for pattern, suggestion in self.VALIDATION_ERRORS.items():
             if pattern.lower() in combined.lower():
-                return suggestion
+                return cast("str | None", suggestion)
 
         for pattern, suggestion in self.DATABASE_ERRORS.items():
             if pattern.lower() in combined.lower():
-                return suggestion
+                return cast("str | None", suggestion)
 
         return None
 

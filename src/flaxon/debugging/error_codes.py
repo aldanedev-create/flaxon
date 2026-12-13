@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 
 class ErrorCodes:
@@ -91,19 +91,19 @@ class ErrorCodes:
 
     def get(self, code: str) -> dict[str, Any] | None:
         """Retrieve the requested value using this object's configured behavior."""
-        return self.CODES.get(code)
+        return cast("dict[str, Any] | None", self.CODES.get(code))
 
     def get_message(self, code: str) -> str:
         """Return the message."""
-        return self.CODES.get(code, {}).get("message", "Unknown error")
+        return cast("str", self.CODES.get(code, {}).get("message", "Unknown error"))
 
     def get_status(self, code: str) -> int:
         """Return the status."""
-        return self.CODES.get(code, {}).get("status", 500)
+        return cast("int", self.CODES.get(code, {}).get("status", 500))
 
     def get_suggestion(self, code: str) -> str | None:
         """Return the suggestion."""
-        return self.CODES.get(code, {}).get("suggestion")
+        return cast("str | None", self.CODES.get(code, {}).get("suggestion"))
 
     def get_by_status(self, status: int) -> list[str]:
         """Return the by status."""

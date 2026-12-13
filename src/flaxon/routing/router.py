@@ -116,6 +116,18 @@ class Router:
         """Register an HTTP DELETE endpoint."""
         return self.route(path, methods={"DELETE"}, name=name, **metadata)
 
+    def head(
+        self, path: str, *, name: str | None = None, **metadata: Any
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        """Register an HTTP HEAD endpoint."""
+        return self.route(path, methods={"HEAD"}, name=name, **metadata)
+
+    def options(
+        self, path: str, *, name: str | None = None, **metadata: Any
+    ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
+        """Register an HTTP OPTIONS endpoint."""
+        return self.route(path, methods={"OPTIONS"}, name=name, **metadata)
+
     def websocket(
         self, path: str, *, name: str | None = None
     ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:

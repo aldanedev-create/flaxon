@@ -284,7 +284,9 @@ def resolve_variables(operation: Any, variables: dict[str, Any]) -> dict[str, An
         variable = getattr(var_def, "variable", None)
         name_node = variable if variable is not None else getattr(var_def, "name", None)
         if hasattr(name_node, "name"):
+            assert name_node is not None
             name_node = name_node.name
+        assert name_node is not None
         var_name = name_node.value if hasattr(name_node, "value") else str(name_node)
         if var_name in variables:
             coerced[var_name] = variables[var_name]

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import builtins
 import contextlib
 import json
 from collections.abc import AsyncIterator
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_module
 
@@ -108,10 +109,10 @@ class RedisBackend:
 
     def __init__(self, redis_url: str = "redis://localhost:6379/0") -> None:
         self.redis_url = redis_url
-        self._client = None
+        self._client: Any = None
         self._lock = asyncio.Lock()
 
-    async def get_client(self):
+    async def get_client(self) -> Any:
         """Return the client."""
         if self._client is None:
             redis = import_module("redis.asyncio")
@@ -158,12 +159,12 @@ class RedisBackend:
     async def incr(self, key: str) -> int:
         """Perform the incr operation for redis backend."""
         client = await self.get_client()
-        return await client.incr(key)
+        return cast("int", await client.incr(key))
 
     async def decr(self, key: str) -> int:
         """Perform the decr operation for redis backend."""
         client = await self.get_client()
-        return await client.decr(key)
+        return cast("int", await client.decr(key))
 
     async def sadd(self, key: str, *values: Any) -> None:
         """Perform the sadd operation for redis backend."""
@@ -175,10 +176,10 @@ class RedisBackend:
         client = await self.get_client()
         await client.srem(key, *values)
 
-    async def smembers(self, key: str) -> set:
+    async def smembers(self, key: str) -> builtins.set[Any]:
         """Perform the smembers operation for redis backend."""
         client = await self.get_client()
-        return await client.smembers(key)
+        return cast("builtins.set[Any]", await client.smembers(key))
 
     async def sismember(self, key: str, value: Any) -> bool:
         """Perform the sismember operation for redis backend."""
@@ -217,7 +218,7 @@ class RedisBackend:
         except (json.JSONDecodeError, TypeError):
             return value
 
-    async def lrange(self, key: str, start: int, stop: int) -> list:
+    async def lrange(self, key: str, start: int, stop: int) -> list[Any]:
         """Perform the lrange operation for redis backend."""
         client = await self.get_client()
         values = await client.lrange(key, start, stop)
@@ -247,7 +248,7 @@ class RedisBackend:
         except (json.JSONDecodeError, TypeError):
             return value
 
-    async def hgetall(self, key: str) -> dict:
+    async def hgetall(self, key: str) -> dict[str, Any]:
         """Perform the hgetall operation for redis backend."""
         client = await self.get_client()
         data = await client.hgetall(key)

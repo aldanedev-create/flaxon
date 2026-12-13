@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from flaxon.http import Response, TextResponse
 
 from .collector import MetricsCollector
@@ -13,14 +15,14 @@ class PrometheusExporter:
 
     def export(self) -> str:
         """Render counters, gauges, timers, and histograms in collection order."""
-        lines = []
+        lines: list[Any] = []
         self._export_counters(lines)
         self._export_gauges(lines)
         self._export_timers(lines)
         self._export_histograms(lines)
         return "\n".join(lines)
 
-    def _export_counters(self, lines):
+    def _export_counters(self, lines: Any) -> None:
         for name, counter in self.collector._counters.items():
             lines.append(f"# HELP {name} {counter.help_text}")
             lines.append(f"# TYPE {name} counter")
@@ -31,7 +33,7 @@ class PrometheusExporter:
                     lines.append(f"{name} {value}")
             lines.append("")
 
-    def _export_gauges(self, lines):
+    def _export_gauges(self, lines: Any) -> None:
         for name, gauge in self.collector._gauges.items():
             lines.append(f"# HELP {name} {gauge.help_text}")
             lines.append(f"# TYPE {name} gauge")
@@ -42,7 +44,7 @@ class PrometheusExporter:
                     lines.append(f"{name} {value}")
             lines.append("")
 
-    def _export_timers(self, lines):
+    def _export_timers(self, lines: Any) -> None:
         for name, timer in self.collector._timers.items():
             lines.append(f"# HELP {name} {timer.help_text}")
             lines.append(f"# TYPE {name} summary")
@@ -52,7 +54,7 @@ class PrometheusExporter:
                 lines.append(f"{name}_sum{label_str} {stats['sum']}")
             lines.append("")
 
-    def _export_histograms(self, lines):
+    def _export_histograms(self, lines: Any) -> None:
         for name, histogram in self.collector._histograms.items():
             lines.append(f"# HELP {name} {histogram.help_text}")
             lines.append(f"# TYPE {name} histogram")

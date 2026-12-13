@@ -13,7 +13,7 @@ import typing
 import uuid
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_attribute
 from flaxon.admin import AdminConfig, AdminDashboard
@@ -44,7 +44,9 @@ logger = logging.getLogger(__name__)
 _UNRESOLVED = object()
 
 
-async def _documentation_response(request: Request, guard: Callable | None, build: Callable) -> Any:
+async def _documentation_response(
+    request: Request, guard: Callable[..., Any] | None, build: Callable[..., Any]
+) -> Any:
     if guard is not None:
         result = guard(request)
         if inspect.isawaitable(result):
@@ -58,6 +60,12 @@ async def _documentation_response(request: Request, guard: Callable | None, buil
 
 class Flaxon:
     """An async-first ASGI application with route and middleware support."""
+
+    # Attached by Flaxon.from_settings() and optional integrations (e.g. mount_studio).
+    db: Any
+    settings: Any
+    is_management: bool
+    studio: Any
 
     def __init__(
         self,
@@ -132,7 +140,7 @@ class Flaxon:
             self.enable_openapi(**options)
 
     @classmethod
-    def from_settings(cls, source="settings", *, openapi=True):
+    def from_settings(cls, source: str = "settings", *, openapi: bool = True) -> Any:
         """Create an ORM application from shared project settings."""
         settings_type = import_attribute("flaxon.config", "Settings")
         management_mode = import_attribute("flaxon.config", "management_mode")
@@ -463,7 +471,7 @@ class Flaxon:
 
         @self.router.get(route_path)
         async def static_handler(request: Request, filepath: str) -> Response:
-            return await handler(request, filepath)
+            return cast("Response", await handler(request, filepath))
 
     def enable_graphql(
         self,
@@ -572,11 +580,11 @@ class Flaxon:
         try:
             await self._middleware_stack(scope, receive, send)
         except HTTPException as exc:
-            response = JSONResponse(exc.to_dict(), status_code=exc.status_code)
+            response = JSONResponse(exc.to_dict(), status_code=exc.status_code, headers=exc.headers)
             await response(scope, receive, send)
         except Exception as exc:
             request = Request(scope, receive, self)
-            response = await self.debugger.response_for(exc, request, scope)
+            error_response: Response = await self.debugger.response_for(exc, request, scope)
             if self.debug:
                 self.error_store.store({
                     "error_id": str(uuid.uuid4()),
@@ -585,7 +593,7 @@ class Flaxon:
                     "path": str(scope.get("path", "")),
                     "timestamp": time.time(),
                 })
-            await response(scope, receive, send)
+            await error_response(scope, receive, send)
 
     async def _dispatch(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
         scope["app"] = self
@@ -635,7 +643,7 @@ class Flaxon:
                 result = filter_response(adapter, result)
             response = Response.from_value(result, json_mode=self.json_mode)
         except HTTPException as exc:
-            response = JSONResponse(exc.to_dict(), status_code=exc.status_code)
+            response = JSONResponse(exc.to_dict(), status_code=exc.status_code, headers=exc.headers)
         except Exception as exc:
             response = await self.debugger.response_for(exc, request, scope)
             if self.debug:
@@ -728,6 +736,7 @@ class Flaxon:
 
     @staticmethod
     def _coerce_query_value(value: Any, target: Any) -> Any:
+        converted: Any
         if target is bool:
             normalized = str(value).strip().lower()
             if normalized in {"1", "true", "yes", "on"}:

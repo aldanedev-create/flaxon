@@ -1,4 +1,4 @@
-"""Run the checked core, or report the remaining whole-package typing debt."""
+"""Type-check the whole package with the strict configuration (or just the fast core with --core)."""
 
 from __future__ import annotations
 
@@ -30,18 +30,21 @@ CHECKED_MODULES = (
 
 
 def main() -> int:
-    """Check core contracts without suppressing errors in those modules."""
+    """Type-check the package without suppressing errors."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--full", action="store_true", help="Audit all modules; known debt currently fails.")
+    parser.add_argument(
+        "--core", action="store_true", help="Check only the core modules listed above (faster)."
+    )
+    parser.add_argument(
+        "--full", action="store_true", help="Deprecated alias: the whole package is the default."
+    )
     args = parser.parse_args()
     command = [sys.executable, "-m", "mypy", "--config-file", "mypy.ini", "--no-incremental"]
-    if args.full:
-        command.append("src/flaxon")
-    else:
-        # Third-party and unchecked legacy implementations are not followed;
-        # every module listed above is still checked with the strict config.
+    if args.core and not args.full:
         command.extend(["--follow-imports=skip", *(f"src/flaxon/{name}" for name in CHECKED_MODULES)])
-    # All arguments come from the fixed module list or the --full boolean.
+    else:
+        command.append("src/flaxon")
+    # All arguments come from the fixed module list or the --core/--full flags.
     return subprocess.run(command, cwd=ROOT, check=False).returncode  # noqa: S603
 
 

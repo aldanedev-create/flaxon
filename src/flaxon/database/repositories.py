@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, TypeVar, cast
 
 from flaxon.database.sql import Assignments, Columns, Parameters, statement
 
@@ -22,7 +22,7 @@ def _safe_identifier(name: str, kind: str = "identifier") -> str:
     or from the keys of a dict passed to create()/update()) would be
     interpolated into the query completely unescaped.
     """
-    if not isinstance(name, str) or not _IDENTIFIER_RE.match(name):
+    if not isinstance(cast("object", name), str) or not _IDENTIFIER_RE.match(name):
         raise ValueError(
             f"Invalid {kind} {name!r}: must match {_IDENTIFIER_RE.pattern} "
             f"(letters, digits, underscore, not starting with a digit)."
@@ -48,7 +48,7 @@ class Repository(Generic[T]):
             name_1=Columns(safe_keys),
             name_2=Parameters(len(data)),
         )
-        return await self.db.fetch_one(query, *data.values())
+        return cast("dict[str, Any]", await self.db.fetch_one(query, *data.values()))
 
     async def get(self, id: Any, id_column: str = "id") -> dict[str, Any] | None:
         """Retrieve the requested value using this object's configured behavior."""
@@ -87,7 +87,7 @@ class Repository(Generic[T]):
     async def count(self) -> int:
         """Return the number of matching entries."""
         query = statement("SELECT COUNT(*) FROM {name_0}", name_0=self.table_name)
-        return await self.db.fetch_val(query)
+        return cast("int", await self.db.fetch_val(query))
 
     async def exists(self, id: Any, id_column: str = "id") -> bool:
         """Return whether the requested entry exists."""
@@ -131,15 +131,17 @@ class Repository(Generic[T]):
                 name_1=Columns(columns),
                 name_2=Parameters(len(columns)),
             )
-            result = await self.db.fetch_one(query, *values)
+            result = cast("dict[str, Any]", await self.db.fetch_one(query, *values))
             results.append(result)
 
         return results
 
-    async def bulk_update(self, items: list[dict[str, Any]], id_column: str = "id") -> list[dict[str, Any]]:
-        """Perform the bulk update operation for repository."""
+    async def bulk_update(
+        self, items: list[dict[str, Any]], id_column: str = "id"
+    ) -> list[dict[str, Any] | None]:
+        """Update each item by id; an entry is ``None`` when no row matched that id."""
         id_column = _safe_identifier(id_column, "column name")
-        results = []
+        results: list[dict[str, Any] | None] = []
         for item in items:
             id_value = item.get(id_column)
             if id_value is None:

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import gzip
 import zlib
-from typing import Any
+from typing import Any, cast
 
 from flaxon._imports import import_module
 
@@ -89,6 +89,7 @@ class CompressionMiddleware(Middleware):
                 length = self._get_content_length(headers)
                 already_encoded = any(key.lower() == b"content-encoding" for key, _ in headers)
                 # Unknown-length streams pass through without buffering.
+                assert content_type is not None
                 if (
                     length is not None
                     and length >= self.minimum_size
@@ -132,7 +133,7 @@ class CompressionMiddleware(Middleware):
     def _get_accept_encoding(self, scope: dict[str, Any]) -> str:
         for key, value in scope.get("headers", []):
             if key.lower() == b"accept-encoding":
-                return value.decode("latin-1").lower()
+                return cast("str", value.decode("latin-1").lower())
         return ""
 
     def _choose_encoding(self, accept_encoding: str) -> str | None:
@@ -179,7 +180,7 @@ class CompressionMiddleware(Middleware):
             try:
                 brotli = import_module("brotli")
 
-                return brotli.compress(data, quality=self.level)
+                return cast("bytes", brotli.compress(data, quality=self.level))
             except ImportError:
                 return data
 

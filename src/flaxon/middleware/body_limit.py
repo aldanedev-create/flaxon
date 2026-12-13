@@ -7,7 +7,7 @@ This module provides middleware for limiting request body sizes.
 from __future__ import annotations
 
 import contextlib
-from typing import Any
+from typing import Any, cast
 
 from flaxon.exceptions import PayloadTooLarge
 
@@ -51,6 +51,6 @@ class BodyLimitMiddleware(Middleware):
                 if body_size > self.max_size:
                     raise PayloadTooLarge(max_size=self.max_size)
 
-            return message
+            return cast("dict[str, Any]", message)
 
         await self.app(scope, receive_wrapper, send)

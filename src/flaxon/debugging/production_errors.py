@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 import uuid
-from typing import Any
+from typing import Any, cast
 
 from flaxon.http import JSONResponse, Response
 
@@ -43,8 +43,8 @@ class ProductionErrorHandler:
 
     def get_error_report(self, error_id: str) -> dict[str, Any] | None:
         """Return the error report."""
-        return self.error_store.get(error_id)
+        return cast("dict[str, Any] | None", self.error_store.get(error_id))
 
     def get_recent_errors(self, limit: int = 50) -> list[dict[str, Any]]:
         """Return the recent errors."""
-        return self.error_store.get_recent(limit)
+        return cast("list[dict[str, Any]]", self.error_store.get_recent(limit))

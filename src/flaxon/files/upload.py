@@ -7,7 +7,7 @@ import tempfile
 from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, BinaryIO
+from typing import Any, BinaryIO, cast
 
 from flaxon.exceptions import BadRequest
 
@@ -110,7 +110,7 @@ class FileUpload:
         boundary_bytes = f"--{boundary}".encode()
         parts = data.split(boundary_bytes)
 
-        files = []
+        files: list[Any] = []
 
         for raw_part in parts:
             if len(files) >= self.max_files:
@@ -145,7 +145,7 @@ class FileUpload:
                         filename=filename,
                         content_type=content_type,
                         size=len(content),
-                        file=file_obj,
+                        file=cast("BinaryIO", file_obj),
                         field_name=field_name,
                     )
                     files.append(uploaded_file)
@@ -196,7 +196,7 @@ class FileUpload:
             try:
                 if hasattr(file.file, "name"):
                     path = file.file.name
-                    file.close()
+                    await file.close()
                     if Path(path).exists():
                         Path(path).unlink()
             except Exception as exc:

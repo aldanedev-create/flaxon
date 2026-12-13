@@ -58,8 +58,9 @@ class Formatter:
             lines.append("  Headers:")
             for key, value in request_data.get("headers", {}).items():
                 lines.append(f"    {key}: {value}")
-        if request_data.get("body"):
-            lines.append(f"  Body: {request_data.get('body')[:200]}")
+        body = request_data.get("body")
+        if body:
+            lines.append(f"  Body: {body[:200]}")
         return "\n".join(lines)
 
     def format_response(self, response_data: dict[str, Any]) -> str:
@@ -70,8 +71,9 @@ class Formatter:
             lines.append("  Headers:")
             for key, value in response_data.get("headers", {}).items():
                 lines.append(f"    {key}: {value}")
-        if response_data.get("body"):
-            lines.append(f"  Body: {response_data.get('body')[:200]}")
+        body = response_data.get("body")
+        if body:
+            lines.append(f"  Body: {body[:200]}")
         return "\n".join(lines)
 
     def format_duration(self, duration: float) -> str:

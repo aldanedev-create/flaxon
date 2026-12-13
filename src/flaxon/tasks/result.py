@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import Any, cast
 
 
 @dataclass
@@ -21,31 +21,31 @@ class TaskResult:
 
     def is_pending(self) -> bool:
         """Return whether the recorded status is pending."""
-        return self.status == "pending"
+        return cast("bool", self.status == "pending")
 
     def is_running(self) -> bool:
         """Return whether the recorded status is running."""
-        return self.status == "running"
+        return cast("bool", self.status == "running")
 
     def is_completed(self) -> bool:
         """Return whether the recorded status is completed."""
-        return self.status == "completed"
+        return cast("bool", self.status == "completed")
 
     def is_failed(self) -> bool:
         """Return whether the recorded status is failed."""
-        return self.status == "failed"
+        return cast("bool", self.status == "failed")
 
     def is_retry(self) -> bool:
         """Return whether the recorded status indicates a retry."""
-        return self.status == "retry"
+        return cast("bool", self.status == "retry")
 
     def is_cancelled(self) -> bool:
         """Return whether the recorded status is cancelled."""
-        return self.status == "cancelled"
+        return cast("bool", self.status == "cancelled")
 
     def is_timeout(self) -> bool:
         """Return whether the recorded status indicates a timeout."""
-        return self.status == "timeout"
+        return cast("bool", self.status == "timeout")
 
     def is_done(self) -> bool:
         """Return whether the task has reached a terminal state."""

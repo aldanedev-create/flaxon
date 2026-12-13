@@ -71,10 +71,10 @@ class EventHandler:
 
     def __init__(self) -> None:
         """Initialize the event handler."""
-        self._listeners: dict[EventType, list[Callable]] = {}
-        self._once_listeners: dict[EventType, list[Callable]] = {}
+        self._listeners: dict[EventType, list[Callable[..., Any]]] = {}
+        self._once_listeners: dict[EventType, list[Callable[..., Any]]] = {}
 
-    def on(self, event_type: EventType) -> Callable:
+    def on(self, event_type: EventType) -> Callable[..., Any]:
         """
         Decorator to register an event listener.
 
@@ -92,7 +92,7 @@ class EventHandler:
             ```
         """
 
-        def decorator(func: Callable) -> Callable:
+        def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
             if event_type not in self._listeners:
                 self._listeners[event_type] = []
             self._listeners[event_type].append(func)
@@ -100,7 +100,7 @@ class EventHandler:
 
         return decorator
 
-    def once(self, event_type: EventType) -> Callable:
+    def once(self, event_type: EventType) -> Callable[..., Any]:
         """
         Decorator to register a one-time event listener.
 
@@ -111,7 +111,7 @@ class EventHandler:
             A decorator function.
         """
 
-        def decorator(func: Callable) -> Callable:
+        def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
             if event_type not in self._once_listeners:
                 self._once_listeners[event_type] = []
             self._once_listeners[event_type].append(func)
@@ -119,7 +119,7 @@ class EventHandler:
 
         return decorator
 
-    def add_listener(self, event_type: EventType, func: Callable) -> None:
+    def add_listener(self, event_type: EventType, func: Callable[..., Any]) -> None:
         """
         Add an event listener.
 
@@ -131,7 +131,7 @@ class EventHandler:
             self._listeners[event_type] = []
         self._listeners[event_type].append(func)
 
-    def remove_listener(self, event_type: EventType, func: Callable) -> None:
+    def remove_listener(self, event_type: EventType, func: Callable[..., Any]) -> None:
         """
         Remove an event listener.
 
@@ -205,45 +205,45 @@ class WebSocketEvents:
             socket: The WebSocket connection.
         """
         self.socket = socket
-        self._message_handlers: list[Callable] = []
-        self._connect_handlers: list[Callable] = []
-        self._disconnect_handlers: list[Callable] = []
-        self._error_handlers: list[Callable] = []
-        self._join_handlers: list[Callable] = []
-        self._leave_handlers: list[Callable] = []
+        self._message_handlers: list[Callable[..., Any]] = []
+        self._connect_handlers: list[Callable[..., Any]] = []
+        self._disconnect_handlers: list[Callable[..., Any]] = []
+        self._error_handlers: list[Callable[..., Any]] = []
+        self._join_handlers: list[Callable[..., Any]] = []
+        self._leave_handlers: list[Callable[..., Any]] = []
 
-    def on_message(self, func: Callable) -> Callable:
+    def on_message(self, func: Callable[..., Any]) -> Callable[..., Any]:
         """Decorator to register a message handler."""
         self._message_handlers.append(func)
         return func
 
-    def on_connect(self, func: Callable) -> Callable:
+    def on_connect(self, func: Callable[..., Any]) -> Callable[..., Any]:
         """Decorator to register a connect handler."""
         self._connect_handlers.append(func)
         return func
 
-    def on_disconnect(self, func: Callable) -> Callable:
+    def on_disconnect(self, func: Callable[..., Any]) -> Callable[..., Any]:
         """Decorator to register a disconnect handler."""
         self._disconnect_handlers.append(func)
         return func
 
-    def on_error(self, func: Callable) -> Callable:
+    def on_error(self, func: Callable[..., Any]) -> Callable[..., Any]:
         """Decorator to register an error handler."""
         self._error_handlers.append(func)
         return func
 
-    def on_join(self, func: Callable) -> Callable:
+    def on_join(self, func: Callable[..., Any]) -> Callable[..., Any]:
         """Decorator to register a join handler."""
         self._join_handlers.append(func)
         return func
 
-    def on_leave(self, func: Callable) -> Callable:
+    def on_leave(self, func: Callable[..., Any]) -> Callable[..., Any]:
         """Decorator to register a leave handler."""
         self._leave_handlers.append(func)
         return func
 
     @staticmethod
-    async def _call(handler: Callable, value: Any) -> None:
+    async def _call(handler: Callable[..., Any], value: Any) -> None:
         """Call a handler with the value, or with no arguments if it takes none."""
         try:
             takes_value = any(
@@ -256,7 +256,7 @@ class WebSocketEvents:
         if inspect.isawaitable(result):
             await result
 
-    async def _call_handlers(self, handlers: list[Callable], value: Any) -> None:
+    async def _call_handlers(self, handlers: list[Callable[..., Any]], value: Any) -> None:
         for handler in handlers:
             await self._call(handler, value)
 

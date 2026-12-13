@@ -37,11 +37,11 @@ def parse_date(value: str | date | datetime | None) -> date | None:
     if value is None:
         return None
 
-    if isinstance(value, date):
-        return value
-
     if isinstance(value, datetime):
         return value.date()
+
+    if isinstance(value, date):
+        return value
 
     if isinstance(value, str):
         for fmt in ("%Y-%m-%d", "%Y/%m/%d", "%d-%m-%Y", "%d/%m/%Y"):
@@ -75,8 +75,9 @@ def format_timestamp(value: datetime | int | float | None) -> float | None:
     if isinstance(value, (int, float)):
         return float(value)
 
-    if isinstance(value, datetime):
-        return value.timestamp()
+    candidate: object = value
+    if isinstance(candidate, datetime):
+        return candidate.timestamp()
 
     return None
 

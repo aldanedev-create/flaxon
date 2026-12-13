@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from typing import Any
 
 from .registry import HealthRegistry
 from .response import HealthResponse
@@ -18,7 +19,7 @@ class LivenessProbe:
 
         all_healthy = all(r.is_healthy() for r in results)
 
-        details = {r.name: r.to_dict() for r in results}
+        details: dict[str, Any] = {r.name: r.to_dict() for r in results}
 
         status = "healthy" if all_healthy else "unhealthy"
 
@@ -59,7 +60,7 @@ class ReadinessProbe:
 
         all_healthy = all(r.is_healthy() for r in results)
 
-        details = {r.name: r.to_dict() for r in results}
+        details: dict[str, Any] = {r.name: r.to_dict() for r in results}
         details["ready"] = True
         if self._ready_since:
             details["ready_since"] = round(time.time() - self._ready_since, 2)
@@ -96,7 +97,7 @@ class StartupProbe:
 
         all_healthy = all(r.is_healthy() for r in results)
 
-        details = {r.name: r.to_dict() for r in results}
+        details: dict[str, Any] = {r.name: r.to_dict() for r in results}
         details["started"] = True
         details["startup_time"] = round(time.time() - self._start_time, 2)
 

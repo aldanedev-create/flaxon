@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 
 class CustomStorageAdapter:
@@ -23,8 +23,8 @@ class CustomStorageAdapter:
         if hasattr(self.adapter, "read"):
             result = self.adapter.read(path)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("bytes", await result)
+            return cast("bytes", result)
         raise NotImplementedError("Adapter does not support read")
 
     async def delete(self, path: str) -> bool:
@@ -32,8 +32,8 @@ class CustomStorageAdapter:
         if hasattr(self.adapter, "delete"):
             result = self.adapter.delete(path)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("bool", await result)
+            return cast("bool", result)
         raise NotImplementedError("Adapter does not support delete")
 
     async def exists(self, path: str) -> bool:
@@ -41,8 +41,8 @@ class CustomStorageAdapter:
         if hasattr(self.adapter, "exists"):
             result = self.adapter.exists(path)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("bool", await result)
+            return cast("bool", result)
         raise NotImplementedError("Adapter does not support exists")
 
     async def size(self, path: str) -> int:
@@ -50,8 +50,8 @@ class CustomStorageAdapter:
         if hasattr(self.adapter, "size"):
             result = self.adapter.size(path)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("int", await result)
+            return cast("int", result)
         raise NotImplementedError("Adapter does not support size")
 
     async def list(self, path: str = "") -> list[str]:
@@ -59,8 +59,8 @@ class CustomStorageAdapter:
         if hasattr(self.adapter, "list"):
             result = self.adapter.list(path)
             if hasattr(result, "__await__"):
-                return await result
-            return result
+                return cast("list[str]", await result)
+            return cast("list[str]", result)
         raise NotImplementedError("Adapter does not support list")
 
     async def move(self, source: str, destination: str) -> None:
@@ -84,5 +84,5 @@ class CustomStorageAdapter:
     def get_url(self, path: str) -> str:
         """Return the url."""
         if hasattr(self.adapter, "get_url"):
-            return self.adapter.get_url(path)
+            return cast("str", self.adapter.get_url(path))
         return f"/uploads/{path}"

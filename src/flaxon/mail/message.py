@@ -7,7 +7,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formatdate
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 
 @dataclass
@@ -57,9 +57,9 @@ class Email:
     reply_to: EmailAddress | str | None = None
 
     def __post_init__(self) -> None:
-        self.to = self._normalize_addresses(self.to)
-        self.cc = self._normalize_addresses(self.cc)
-        self.bcc = self._normalize_addresses(self.bcc)
+        self.to = cast("list[EmailAddress | str]", self._normalize_addresses(self.to))
+        self.cc = cast("list[EmailAddress | str]", self._normalize_addresses(self.cc))
+        self.bcc = cast("list[EmailAddress | str]", self._normalize_addresses(self.bcc))
         if self.reply_to:
             self.reply_to = self._normalize_address(self.reply_to)
 
