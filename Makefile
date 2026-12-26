@@ -96,7 +96,7 @@ publish: build ## Build and publish to PyPI
 	@read -p "Continue? [y/N] " -n 1 -r; \
 	echo ""; \
 	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
-		twine upload dist/*; \
+		python scripts/publish.py; \
 		echo "$(GREEN)✓ Published to PyPI$(NC)"; \
 	else \
 		echo "$(YELLOW)❌ Aborted$(NC)"; \

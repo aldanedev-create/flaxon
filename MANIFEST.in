@@ -1,44 +1,22 @@
-# Include core project files
+# The source archive holds only what is needed to build and use Flaxon.
+# Tests, examples, docs and tooling stay in the Git repository.
 include pyproject.toml
 include README.md
 include LICENSE
 include CHANGELOG.md
-include CONTRIBUTING.md
-include CODE_OF_CONDUCT.md
-include SECURITY.md
-include SUPPORT.md
-include ROADMAP.md
-include .env.example
 
-# Include package data
+# Package data is declared in pyproject.toml.
 recursive-include src/flaxon *.py
-recursive-include tests *.py
-recursive-include tests/fixtures *.js LICENSE
-recursive-include scripts *.py
-
-# Include examples
-recursive-include examples *.py
-recursive-include examples *.html
-recursive-include examples *.json
-recursive-include examples *.md
-
-# Include static assets
 include src/flaxon/py.typed
 
-# Exclude unnecessary files
-global-exclude *.pyc
-global-exclude *.pyo
-global-exclude __pycache__
-global-exclude .git
-global-exclude .github
-global-exclude .venv
-global-exclude .pytest_cache
-global-exclude .mypy_cache
-global-exclude .ruff_cache
-global-exclude .coverage
-global-exclude *.log
-global-exclude .DS_Store
-global-exclude *.egg-info
-
-# Explicitly exclude the docs folder from PyPI uploads
+# setuptools adds tests automatically, so they must be pruned here.
+prune tests
+prune test
+prune examples
 prune docs
+prune scripts
+prune benchmarks
+prune assets
+
+global-exclude *.py[cod]
+global-exclude .DS_Store

@@ -69,3 +69,10 @@ def test_missing_tools_explains_setup_without_building(publisher, monkeypatch):
     monkeypatch.setattr(module.importlib.util, "find_spec", lambda name: None)
     assert module.main([]) == 2
     assert calls == []
+
+
+def test_unwanted_files_block_upload(publisher, monkeypatch):
+    module, calls = publisher
+    monkeypatch.setattr(module, "unwanted_files", lambda artifact: ["tests/test_app.py"])
+    assert module.main([]) == 1
+    assert not any("upload" in command for command in calls)

@@ -7,7 +7,9 @@ import argparse
 import importlib.util
 import subprocess
 import sys
+import tarfile
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,28 @@ UPLOAD_URLS = {
     "pypi": "https://upload.pypi.org/legacy/",
     "testpypi": "https://test.pypi.org/legacy/",
 }
+
+
+def unwanted_files(artifact: str) -> list[str]:
+    """Return files in a built archive that should not be uploaded."""
+    if zipfile.is_zipfile(artifact):
+        with zipfile.ZipFile(artifact) as wheel:
+            names = wheel.namelist()
+        return [n for n in names if not (n.startswith("flaxon/") or ".dist-info/" in n)]
+    if tarfile.is_tarfile(artifact):
+        with tarfile.open(artifact) as sdist:
+            names = [m.name.partition("/")[2] for m in sdist.getmembers() if m.isfile()]
+        allowed = {
+            "CHANGELOG.md",
+            "LICENSE",
+            "MANIFEST.in",
+            "PKG-INFO",
+            "README.md",
+            "pyproject.toml",
+            "setup.cfg",
+        }
+        return [n for n in names if not (n.startswith("src/") or n in allowed)]
+    return []  # Not an archive; "twine check" reports broken files.
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -48,6 +72,9 @@ def main(argv: list[str] | None = None) -> int:
         subprocess.run(  # noqa: S603 -- Fixed modules and freshly built artifact paths.
             [sys.executable, "-m", "twine", "check", "--strict", *artifacts], cwd=ROOT, check=True
         )
+        unwanted = [name for artifact in artifacts for name in unwanted_files(artifact)]
+        if unwanted:
+            raise ValueError(f"Unexpected files in the package: {', '.join(unwanted[:10])}")
         if not args.build_only:
             command = [
                 sys.executable,

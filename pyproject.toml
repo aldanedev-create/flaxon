@@ -90,11 +90,11 @@ orm = [
     "tortoise-orm==1.1.7",
 ]
 teloce = [
-    "teloce-py>=0.3.1",
+    "teloce-py>=0.4.0",
     "minifyjs>=0.1.3,<0.2",
 ]
 typecheck = [
-    "pytscheck>=0.1.1,<0.2",
+    "pytscheck>=0.2.0,<0.2",
 ]
 fullstack = [
     "uvicorn>=0.30.0",
@@ -217,6 +217,7 @@ flaxon = [
     "admin/static/admin/vendor/**/*",
     "openapi/assets/redoc/*",
     "openapi/assets/swagger_ui/*",
+    "graphql/playground/*.html",
 ]
 
 [tool.setuptools.dynamic]
