@@ -1,4 +1,4 @@
-# AGENTS.md — Flaxon contributor guide (0.3.2)
+# AGENTS.md — Flaxon contributor guide (0.4.0)
 
 Generated from code and configuration by `scripts/generate_ai_docs.py --check`.
 Regenerate after changing commands, conventions or dependencies.

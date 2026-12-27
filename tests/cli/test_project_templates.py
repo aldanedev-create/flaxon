@@ -86,9 +86,9 @@ def test_lean_templates_exclude_heavy_features(tmp_path, template):
 
 def test_template_requirements(tmp_path):
     expected = {
-        "api": "flaxon[standard]>=0.3.0\n",
-        "web": "flaxon[standard]>=0.3.0\n",
-        "api-db": "flaxon[standard,orm]>=0.3.0\n",
+        "api": "flaxon[standard]>=0.4.0\n",
+        "web": "flaxon[standard]>=0.4.0\n",
+        "api-db": "flaxon[standard,orm]>=0.4.0\n",
     }
     for template, text in expected.items():
         project = tmp_path / template

@@ -1,0 +1,15 @@
+from flaxon.testing import TestClient
+
+from app import create_app
+
+
+def test_welcome_api_responds():
+    response = TestClient(create_app()).get("/api/welcome/status")
+    assert response.status_code == 200
+    assert response.json()["framework"] == "Flaxon"
+
+
+def test_pages_load():
+    client = TestClient(create_app())
+    assert client.get("/").status_code == 200
+    assert client.get("/server-page").status_code == 200

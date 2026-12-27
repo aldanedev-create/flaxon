@@ -23,7 +23,7 @@ async def home():
 
 # Flaxon already serves /health, /health/live and /health/ready.
 """,
-            "requirements.txt": "flaxon[standard]>=0.3.0\n",
+            "requirements.txt": "flaxon[standard]>=0.4.0\n",
             "gitignore": """.venv/
 __pycache__/
 *.pyc

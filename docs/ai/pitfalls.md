@@ -1,4 +1,4 @@
-# Verified Flaxon pitfalls (0.3.2)
+# Verified Flaxon pitfalls (0.4.0)
 
 Generated from `scripts/generate_ai_docs.py`; every row is checked
 against live code by `tests/docs/test_ai_docs.py`. Do not edit by hand.

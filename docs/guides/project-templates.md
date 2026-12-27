@@ -25,9 +25,9 @@ MinifyJS or pytscheck (a test in the framework's own suite enforces this).
 
 | Template | `requirements.txt` |
 | --- | --- |
-| `basic`, `api`, `web` | `flaxon[standard]>=0.3.0` |
-| `api-db` | `flaxon[standard,orm]>=0.3.0` |
-| `fullstack` | `flaxon[standard,admin]>=0.3.0` |
+| `basic`, `api`, `web` | `flaxon[standard]>=0.4.0` |
+| `api-db` | `flaxon[standard,orm]>=0.4.0` |
+| `fullstack` | `flaxon[standard,admin]>=0.4.0` |
 
 ## First run
 

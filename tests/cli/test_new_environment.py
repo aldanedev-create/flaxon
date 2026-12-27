@@ -108,7 +108,7 @@ def test_windows_next_steps_need_no_activation(monkeypatch, tmp_path, capsys):
     output = capsys.readouterr().out
     assert "Set-Location -LiteralPath" in output
     assert "developer''s project" in output
-    assert ".\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt" in output
+    assert ".\\.venv\\Scripts\\python.exe -m pip install -r requirements-dev.txt" in output
     assert "Activate.ps1" not in output
 
 

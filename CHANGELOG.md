@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The full-stack starter now includes tests, `requirements-dev.txt` and `pytest.ini`.
+- Generated projects require Flaxon 0.4.0 or newer.
+- Regenerated the AI docs (`llms.txt`, `llms-full.txt`, `AGENTS.md`, API reference) for 0.4.0.
+
 ## 0.4.0
 
 ### Type safety

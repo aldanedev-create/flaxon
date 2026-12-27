@@ -34,6 +34,13 @@ Run management commands from any directory using the script's path; database and
 
 Use source/editable deployment so `ui/`, `templates/`, `public/`, and `migrations/` remain beside the application. Teloce compiles the components and TypeScript; MinifyJS optimizes the JavaScript. Add a new module for each feature, then mount it in `create_app()`.
 
+## Run the tests
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
 ## Your module's custom commands
 
 Run `flaxon welcome` or `flaxon welcome-status` from the project directory. These examples use the real synchronous and asynchronous module command APIs. They do not start the server or require a database.

@@ -1,6 +1,6 @@
 # Flaxon
 
-> Flaxon 0.3.2: Python APIs, Teloce interfaces and a production admin in one framework.
+> Flaxon 0.4.0: Python APIs, Teloce interfaces and a production admin in one framework.
 > Full documentation: llms-full.txt (version-stamped concatenation of the core pages below).
 
 - [Flaxon documentation](index.md): Flaxon brings Python APIs, Teloce interfaces, TypeScript, modules, persistence, and administration into one full-stack application. Teloce compiles your HTML co
@@ -31,8 +31,8 @@
 - [Teloce full-stack integration: API reference](api/teloce.md): Flaxon owns HTTP, APIs and WebSockets. Teloce compiles UI components and handles
 - [Tutorial ladder: build a Flask-free Flaxon app in five steps](tutorial-ladder.md): This ladder teaches the framework in small, verified steps. Each rung has a
 - [Flaxon cookbook](cookbook.md): Four end-to-end patterns, each with code that is executed by
-- [Verified Flaxon pitfalls (0.3.2)](ai/pitfalls.md): Generated from `scripts/generate_ai_docs.py`; every row is checked
-- [Flaxon public API reference (0.3.2)](ai/api-reference.md): Generated from each module's `__all__`, signatures and docstrings by
+- [Verified Flaxon pitfalls (0.4.0)](ai/pitfalls.md): Generated from `scripts/generate_ai_docs.py`; every row is checked
+- [Flaxon public API reference (0.4.0)](ai/api-reference.md): Generated from each module's `__all__`, signatures and docstrings by
 
 ## Key facts (verified against code)
 
