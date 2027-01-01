@@ -113,8 +113,6 @@ class FileUpload:
         files: list[Any] = []
 
         for raw_part in parts:
-            if len(files) >= self.max_files:
-                raise BadRequest(f"Too many uploaded files: maximum is {self.max_files}")
             part = raw_part
             if not part or part in {b"--\r\n", b"--"}:
                 continue
@@ -126,6 +124,8 @@ class FileUpload:
             headers, content = self._split_headers_content(part)
 
             if self._is_file(headers):
+                if len(files) >= self.max_files:
+                    raise BadRequest(f"Too many uploaded files: maximum is {self.max_files}")
                 filename = self._get_filename(headers)
                 content_type = self._get_content_type(headers)
                 field_name = self._get_field_name(headers)
