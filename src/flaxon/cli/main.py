@@ -38,7 +38,9 @@ def main() -> int:
     # Creating a project or printing a version must not import an existing app.
     """Run the command with the supplied arguments and return its exit status."""
     first = sys.argv[1] if len(sys.argv) > 1 else ""
-    parser = create_parser(include_project=first not in {"new", "version", "-v", "--version"})
+    parser = create_parser(
+        include_project=first not in {"new", "version", "-v", "--version", "mcp", "ai:install"}
+    )
     args = parser.parse_args()
 
     console = Console()

@@ -26,6 +26,7 @@ from .commands import (
     VersionCommand,
     WorkerCommand,
 )
+from .commands.ai import AIInstallCommand, MCPCommand
 
 
 class CommandDiscovery:
@@ -47,6 +48,8 @@ class CommandDiscovery:
             TestCommand(),
             VersionCommand(),
             WorkerCommand(),
+            MCPCommand(),
+            AIInstallCommand(),
         ]
 
     def discover(self, *, include_project: bool = True) -> list[Command]:
